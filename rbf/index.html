@@ -232,7 +232,12 @@
         <h2 class="text-2xl font-semibold text-indigo-700">Results</h2>
         <div id="summary" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         <div>
-          <h3 class="font-semibold mb-2">Cash‑Flow Schedule</h3>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-semibold">Cash‑Flow Schedule</h3>
+            <button id="downloadCashFlowCSV" class="px-3 py-1 text-sm bg-emerald-100 text-emerald-700 rounded hover:bg-emerald-200 focus:outline-none">
+              Download CSV
+            </button>
+          </div>
           <div class="overflow-x-auto">
             <table id="cashTable" class="min-w-full text-sm text-left"></table>
           </div>
@@ -275,6 +280,7 @@
     const comparisonBody = document.getElementById('comparisonBody');
     const clearSnapshots = document.getElementById('clearSnapshots');
     const downloadCSV = document.getElementById('downloadCSV');
+    const downloadCashFlowCSV = document.getElementById('downloadCashFlowCSV');
 
     // Store snapshots and calculation results
     let snapshots = [];
@@ -924,14 +930,14 @@
       };
 
       // Build CSV header row
-      let csvContent = '#,Type,MRR ($),Growth/mo,Borrow ($)';
-      if (columnsToShow.termMonths) csvContent += ',Term';
-      if (columnsToShow.revSharePct) csvContent += ',Rev%';
-      if (columnsToShow.capMultiple) csvContent += ',Cap';
-      if (columnsToShow.monthlyFee) csvContent += ',Mo. Fee';
-      if (columnsToShow.discount) csvContent += ',Discount';
-      if (columnsToShow.graceMonths) csvContent += ',Grace';
-      csvContent += ',IRR,DPI >= 1,Termination\n';
+      let csvContent = '#,Type,MRR ($),Growth/mo (%),Borrow ($)';
+      if (columnsToShow.termMonths) csvContent += ',Term (months)';
+      if (columnsToShow.revSharePct) csvContent += ',Rev-Share (%)';
+      if (columnsToShow.capMultiple) csvContent += ',Cap (x)';
+      if (columnsToShow.monthlyFee) csvContent += ',Mo. Fee ($)';
+      if (columnsToShow.discount) csvContent += ',Discount ($)';
+      if (columnsToShow.graceMonths) csvContent += ',Grace (months)';
+      csvContent += ',IRR (%),DPI >= 1 (month),Termination (month)\n';
 
       // Build CSV data rows
       snapshots.forEach((snapshot, index) => {
@@ -942,13 +948,13 @@
         row += `${snapshot.borrowAmt}`;
 
         if (columnsToShow.termMonths) {
-          row += `,${snapshot.termMonths ? snapshot.termMonths + ' mo' : 'N/A'}`;
+          row += `,${snapshot.termMonths ? snapshot.termMonths : 'N/A'}`;
         }
         if (columnsToShow.revSharePct) {
           row += `,${snapshot.revSharePct ? snapshot.revSharePct.toFixed(1) + '%' : 'N/A'}`;
         }
         if (columnsToShow.capMultiple) {
-          row += `,${snapshot.capMultiple ? snapshot.capMultiple.toFixed(1) + 'x' : 'N/A'}`;
+          row += `,${snapshot.capMultiple ? snapshot.capMultiple.toFixed(1) : 'N/A'}`;
         }
         if (columnsToShow.monthlyFee) {
           const feeDisplay = snapshot.monthlyFee > 0 ? 
@@ -965,12 +971,12 @@
           row += `,${discountDisplay}`;
         }
         if (columnsToShow.graceMonths) {
-          row += `,${snapshot.graceMonths} mo`;
+          row += `,${snapshot.graceMonths}`;
         }
 
         row += `,${(snapshot.results.aIRR * 100).toFixed(2)}%`;
-        row += `,${snapshot.results.firstDPIMonth > 0 ? 'Mo ' + snapshot.results.firstDPIMonth : 'N/A'}`;
-        row += `,Mo ${snapshot.results.terminationMonth}`;
+        row += `,${snapshot.results.firstDPIMonth > 0 ? snapshot.results.firstDPIMonth : 'N/A'}`;
+        row += `,${snapshot.results.terminationMonth}`;
         
         csvContent += row + '\n';
       });
@@ -985,6 +991,67 @@
       const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '_'); // YYYY_MM_DD
       const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '_'); // HH_MM_SS
       const filename = `rbf_comparison_${dateStr}_${timeStr}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      link.style.visibility = 'hidden';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadCashFlowScheduleCSV() {
+      if (!lastCalculationResult) {
+        alert('Please run a calculation first before downloading the cash flow schedule.');
+        return;
+      }
+
+      // Get the cash flow table data
+      const table = document.getElementById('cashTable');
+      const rows = table.querySelectorAll('tr');
+      
+      if (rows.length === 0) {
+        alert('No cash flow data available to export.');
+        return;
+      }
+
+      let csvContent = '';
+
+      // Process each row
+      rows.forEach((row, index) => {
+        const cells = row.querySelectorAll('th, td');
+        const rowData = Array.from(cells).map((cell, cellIndex) => {
+          let text = cell.textContent.trim();
+          
+          // If it's a header row, add units to column names
+          if (cell.tagName === 'TH') {
+            if (text === 'MRR') return 'MRR ($)';
+            if (text === 'Cash Flow') return 'Cash Flow ($)';
+            if (text === 'MRR Take-Rate') return 'MRR Take-Rate (%)';
+            if (text === 'Balance Remaining') return 'Balance Remaining ($)';
+            return text;
+          }
+          
+          // For data cells, remove $ and commas, but keep % signs
+          text = text.replace(/\$/g, '').replace(/,/g, '');
+          
+          return text;
+        });
+        
+        csvContent += rowData.join(',') + '\n';
+      });
+
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      
+      // Generate filename with date and timestamp (underscores only)
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '_'); // YYYY_MM_DD
+      const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '_'); // HH_MM_SS
+      const filename = `rbf_cashflow_${dateStr}_${timeStr}.csv`;
       
       link.setAttribute('href', url);
       link.setAttribute('download', filename);
@@ -1386,6 +1453,7 @@
     snapshotBtn.addEventListener('click', takeSnapshot);
     clearSnapshots.addEventListener('click', clearAllSnapshots);
     downloadCSV.addEventListener('click', downloadComparisonCSV);
+    downloadCashFlowCSV.addEventListener('click', downloadCashFlowScheduleCSV);
 
     /* ---------- Run Button ---------- */
     runBtn.addEventListener('click', () => {
