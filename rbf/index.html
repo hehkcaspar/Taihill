@@ -224,7 +224,7 @@
             class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">Run</button>
           <button type="button" id="snapshotBtn" 
             class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
-            disabled title="Run calculation first to enable snapshot">Take Snapshot</button>
+            disabled title="Run calculation first to enable snapshot">Add To Comparison</button>
         </div>
       </form>
 
@@ -1363,6 +1363,26 @@
     });
 
     /* ---------- Event Listeners ---------- */
+    
+    // Function to disable snapshot button when inputs change
+    function disableSnapshotOnChange() {
+      snapshotBtn.disabled = true;
+      snapshotBtn.title = 'Run calculation to enable snapshot';
+    }
+    
+    // Add input change listeners to all form inputs
+    const formInputs = [
+      dealType, mrr, arr, growthPct, arrGrowthPct, borrowAmt, advanceMultiple,
+      termMonths, discountPct, discountType, flatFee, flatFeeType,
+      revSharePct, capMultiple, upfrontFee, upfrontFeeType,
+      monthlyFee, monthlyFeeType, graceMonths
+    ];
+    
+    formInputs.forEach(input => {
+      input.addEventListener('input', disableSnapshotOnChange);
+      input.addEventListener('change', disableSnapshotOnChange);
+    });
+    
     snapshotBtn.addEventListener('click', takeSnapshot);
     clearSnapshots.addEventListener('click', clearAllSnapshots);
     downloadCSV.addEventListener('click', downloadComparisonCSV);
