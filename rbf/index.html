@@ -9,7 +9,7 @@
 </head>
 
 <body class="bg-slate-100 p-6">
-  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-6">
+  <div class="max-w-7xl mx-auto bg-white rounded-2xl shadow-lg p-8 space-y-6">
     <div class="flex items-center justify-between mb-4">
       <h1 class="text-3xl font-bold text-indigo-700">RBF Cash‑Flow Calculator</h1>
       <button id="notionInfoBtn" class="ml-2 p-2 rounded-full hover:bg-indigo-100 focus:outline-none"
@@ -22,6 +22,61 @@
         </svg>
       </button>
     </div>
+
+    <!-- Comparison Table Section -->
+    <div id="comparisonSection" class="hidden bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-gray-800">Scenario Comparison</h3>
+        <div class="flex gap-2">
+          <button id="downloadCSV" class="px-3 py-1 text-sm bg-emerald-100 text-emerald-700 rounded hover:bg-emerald-200 focus:outline-none">
+            Download CSV
+          </button>
+          <button id="clearSnapshots" class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 focus:outline-none">
+            Clear All
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table id="comparisonTable" class="min-w-full text-sm border border-gray-200 rounded-lg overflow-hidden table-auto">
+          <thead id="comparisonHead" class="bg-gray-100">
+            <!-- Dynamic headers will be inserted here -->
+          </thead>
+          <tbody id="comparisonBody">
+            <!-- Snapshot rows will be inserted here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <style>
+      /* Equal column widths on wide screens, auto on narrow screens */
+      @media (min-width: 1024px) {
+        #comparisonTable {
+          table-layout: fixed;
+        }
+        #comparisonTable th,
+        #comparisonTable td {
+          width: auto;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        /* First column (# with drag handle) narrower */
+        #comparisonTable th:first-child,
+        #comparisonTable td:first-child {
+          width: 80px;
+          min-width: 80px;
+        }
+      }
+      @media (max-width: 1023px) {
+        #comparisonTable {
+          table-layout: auto;
+        }
+        #comparisonTable th,
+        #comparisonTable td {
+          white-space: nowrap;
+        }
+      }
+    </style>
 
     <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
       <label for="presetSelect" class="block text-sm font-medium text-indigo-800">Typical RBF Provider Setup</label>
@@ -37,27 +92,54 @@
           <label class="block font-medium mb-1"
             title="Choose between a fixed monthly installment or a revenue-share deal.">Deal Type</label>
           <select id="dealType" class="w-full rounded-lg border p-2">
-            <option value="fixed">Fixed Monthly Installment</option>
             <option value="revshare">Revenue‑Share</option>
+            <option value="fixed">Fixed Monthly Installment</option>
           </select>
         </div>
 
         <div>
-          <label class="block font-medium mb-1" title="Your company's current Monthly Recurring Revenue.">Current MRR
-            ($)</label>
-          <input type="number" id="mrr" class="w-full rounded-lg border p-2" value="100000" min="0" step="0.1" />
+          <label class="block font-medium mb-1" title="Your company's current Monthly Recurring Revenue.">Avg Revenue ($)</label>
+          <div class="flex gap-2 items-center">
+            <div class="flex-1 relative">
+              <input type="text" id="mrr" class="w-full rounded-lg border p-2 pr-12" value="100,000" min="0" step="0.1" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">MRR</span>
+            </div>
+            <div class="text-gray-400 font-bold">=</div>
+            <div class="flex-1 relative">
+              <input type="text" id="arr" class="w-full rounded-lg border p-2 pr-12" value="1,200,000" min="0" step="0.1" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">ARR</span>
+            </div>
+          </div>
         </div>
 
         <div>
-          <label class="block font-medium mb-1" title="Projected monthly growth rate for MRR.">Monthly MRR Growth
-            (%)</label>
-          <input type="number" id="growthPct" class="w-full rounded-lg border p-2" value="5" step="0.1" />
+          <label class="block font-medium mb-1" title="Projected monthly and annual growth rate.">Rev Growth (%)</label>
+          <div class="flex gap-2 items-center">
+            <div class="flex-1 relative">
+              <input type="number" id="growthPct" class="w-full rounded-lg border p-2 pr-20" value="5" step="0.1" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">Monthly</span>
+            </div>
+            <div class="text-gray-400 font-bold">=</div>
+            <div class="flex-1 relative">
+              <input type="number" id="arrGrowthPct" class="w-full rounded-lg border p-2 pr-20" value="79.6" step="0.1" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">Annual</span>
+            </div>
+          </div>
         </div>
 
         <div>
-          <label class="block font-medium mb-1" title="The total nominal amount of capital you are borrowing.">Nominal
-            Borrow Amount ($)</label>
-          <input type="number" id="borrowAmt" class="w-full rounded-lg border p-2" value="100000" min="0" step="0.1" />
+          <label class="block font-medium mb-1" title="The total nominal amount of capital you are borrowing.">Nominal Borrow Amount ($) / Advance Multiple</label>
+          <div class="flex gap-2 items-center">
+            <div class="flex-1 relative">
+              <input type="text" id="borrowAmt" class="w-full rounded-lg border p-2 pr-20" value="100,000" min="0" step="0.1" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">Borrow</span>
+            </div>
+            <div class="text-gray-400 font-bold">=</div>
+            <div class="flex-1 relative">
+              <input type="number" id="advanceMultiple" class="w-full rounded-lg border p-2 pr-16" value="1.0" step="0.1" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">x MRR</span>
+            </div>
+          </div>
         </div>
 
         <div data-field="fixed revshare" id="termContainer">
@@ -70,7 +152,7 @@
           <label class="block font-medium mb-1"
             title="An upfront fee deducted from the borrowed amount. e.g. You borrow 100, but get 90.">Discount-off-wire</label>
           <div class="flex gap-2">
-            <input type="number" id="discountPct" class="flex-1 rounded-l-lg border p-2" value="0" min="0" step="0.1" />
+            <input type="text" id="discountPct" class="flex-1 rounded-l-lg border p-2" value="0" min="0" step="0.1" />
             <select id="discountType" class="rounded-r-lg border p-2 bg-white">
               <option value="percent">%</option>
               <option value="dollar">$</option>
@@ -82,7 +164,7 @@
             title="An additional fee added on top of the principal to be repaid. E.g., you borrow 100, but pay 110.">Flat
             fee on-top</label>
           <div class="flex gap-2">
-            <input type="number" id="flatFee" class="flex-1 rounded-l-lg border p-2" value="0" min="0" step="0.1" />
+            <input type="text" id="flatFee" class="flex-1 rounded-l-lg border p-2" value="0" min="0" step="0.1" />
             <select id="flatFeeType" class="rounded-r-lg border p-2 bg-white">
               <option value="percent">%</option>
               <option value="dollar">$</option>
@@ -100,7 +182,10 @@
           <label class="block font-medium mb-1"
             title="The multiple of the nominal borrowed amount that represents the maximum repayment. Enter 1 if no cap applies.">Cap
             Multiple</label>
-          <input type="number" id="capMultiple" class="w-full rounded-lg border p-2" value="1.5" step="0.1" />
+          <div class="relative">
+            <input type="number" id="capMultiple" class="w-full rounded-lg border p-2 pr-28" value="1.5" step="0.1" />
+            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 font-medium">x Borrow Amt</span>
+          </div>
         </div>
 
         <div data-field="revshare">
@@ -108,7 +193,7 @@
             title="A fixed monthly fee charged by the lender while loan is active. Not calculated into principal repayment.">Monthly
             Fee/Interest</label>
           <div class="flex gap-2">
-            <input type="number" id="monthlyFee" class="flex-1 rounded-l-lg border p-2" value="0" min="0" step="0.1" />
+            <input type="text" id="monthlyFee" class="flex-1 rounded-l-lg border p-2" value="0" min="0" step="0.1" />
             <select id="monthlyFeeType" class="rounded-r-lg border p-2 bg-white">
               <option value="percent">%</option>
               <option value="dollar">$</option>
@@ -120,7 +205,7 @@
           <label class="block font-medium mb-1"
             title="An upfront fee deducted from the borrowed amount. e.g. You borrow 100, but get 90.">Discount-off-wire</label>
           <div class="flex gap-2">
-            <input type="number" id="upfrontFee" class="flex-1 rounded-l-lg border p-2" value="0" step="0.1" />
+            <input type="text" id="upfrontFee" class="flex-1 rounded-l-lg border p-2" value="0" step="0.1" />
             <select id="upfrontFeeType" class="rounded-r-lg border p-2 bg-white">
               <option value="percent">%</option>
               <option value="dollar">$</option>
@@ -134,9 +219,12 @@
           <input type="number" id="graceMonths" class="w-full rounded-lg border p-2" value="0" min="0" />
         </div>
 
-        <div class="md:col-span-2 mt-4 flex justify-center">
+        <div class="md:col-span-2 mt-4 flex justify-center gap-4">
           <button type="button" id="runBtn"
-            class="w-full md:w-auto px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">Run</button>
+            class="px-6 py-3 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">Run</button>
+          <button type="button" id="snapshotBtn" 
+            class="px-6 py-3 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition disabled:bg-gray-400 disabled:cursor-not-allowed"
+            disabled title="Run calculation first to enable snapshot">Take Snapshot</button>
         </div>
       </form>
 
@@ -157,8 +245,11 @@
     // Form elements
     const dealType = document.getElementById('dealType');
     const mrr = document.getElementById('mrr');
+    const arr = document.getElementById('arr');
     const growthPct = document.getElementById('growthPct');
+    const arrGrowthPct = document.getElementById('arrGrowthPct');
     const borrowAmt = document.getElementById('borrowAmt');
+    const advanceMultiple = document.getElementById('advanceMultiple');
     const termMonths = document.getElementById('termMonths');
     const discountPct = document.getElementById('discountPct');
     const discountType = document.getElementById('discountType');
@@ -168,6 +259,8 @@
     const capMultiple = document.getElementById('capMultiple');
     const upfrontFee = document.getElementById('upfrontFee');
     const upfrontFeeType = document.getElementById('upfrontFeeType');
+    const monthlyFee = document.getElementById('monthlyFee');
+    const monthlyFeeType = document.getElementById('monthlyFeeType');
     const graceMonths = document.getElementById('graceMonths');
     const runBtn = document.getElementById('runBtn');
     const output = document.getElementById('output');
@@ -175,14 +268,77 @@
     const cashTable = document.getElementById('cashTable');
     const termContainer = document.getElementById('termContainer');
     const presetSelect = document.getElementById('presetSelect');
+    const snapshotBtn = document.getElementById('snapshotBtn');
+    const comparisonSection = document.getElementById('comparisonSection');
+    const comparisonTable = document.getElementById('comparisonTable');
+    const comparisonHead = document.getElementById('comparisonHead');
+    const comparisonBody = document.getElementById('comparisonBody');
+    const clearSnapshots = document.getElementById('clearSnapshots');
+    const downloadCSV = document.getElementById('downloadCSV');
+
+    // Store snapshots and calculation results
+    let snapshots = [];
+    let lastCalculationResult = null;
+    
+    // Track which field in borrow/advance pair was last edited
+    let lastEditedBorrowField = 'borrow'; // 'borrow' or 'advance'
+    
+    // Drag and drop state
+    let draggedRowIndex = null;
+    
+    // Sorting state
+    let currentSort = {
+      column: null,
+      direction: null // null (original), 'desc', 'asc'
+    };
+    let originalSnapshotsOrder = [];
+    
+    // Store values for each deal type to preserve user input when switching
+    let savedValues = {
+      fixed: {
+        termMonths: '12',
+        discountPct: '0',
+        discountType: 'percent',
+        flatFee: '0',
+        flatFeeType: 'percent'
+      },
+      revshare: {
+        revSharePct: '5',
+        capMultiple: '1.5',
+        upfrontFee: '0',
+        upfrontFeeType: 'percent',
+        monthlyFee: '0',
+        monthlyFeeType: 'percent'
+      }
+    };
 
     const toCurrency = v => v.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const toNumber = str => parseFloat(str.replace(/,/g, '')) || 0;
+    const formatNumber = num => {
+      // Round to 1 decimal place
+      const rounded = Math.round(num * 10) / 10;
+      // Split into integer and decimal parts
+      const parts = rounded.toString().split('.');
+      // Add commas to integer part only
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      // Join back with decimal (if exists)
+      return parts.join('.');
+    };
+    const toCompactCurrency = v => {
+      if (v >= 1000000) {
+        return (v / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      } else if (v >= 1000) {
+        return (v / 1000).toFixed(0) + 'K';
+      } else {
+        return v.toFixed(0);
+      }
+    };
     const irr = (c, g = 0.1) => { let r = g; for (let i = 0; i < 100; i++) { let npv = 0, d = 0; for (let t = 0; t < c.length; t++) { npv += c[t] / (1 + r) ** t; d -= t * c[t] / (1 + r) ** (t + 1); } const nr = r - npv / d; if (Math.abs(nr - r) < 1e-7) return nr; r = nr; } return r; };
     /* ---------- Deal‑specific calculators ---------- */
     function calcFixedInstallmentSeries(p) {
       // Calculate proceeds after upfront discount
       let proceeds = p.borrowAmt;
-      const discount = parseFloat(document.getElementById('discountPct').value) || 0;
+      const discount = toNumber(document.getElementById('discountPct').value) || 0;
       const isDiscountPct = document.getElementById('discountType').value === 'percent';
       if (isDiscountPct) {
         proceeds *= (1 - discount / 100);
@@ -192,7 +348,7 @@
 
       // Calculate target repayment after cap/flat fee
       let target = p.borrowAmt;
-      const flatFee = parseFloat(document.getElementById('flatFee').value) || 0;
+      const flatFee = toNumber(document.getElementById('flatFee').value) || 0;
       const isFlatFeePct = document.getElementById('flatFeeType').value === 'percent';
       if (isFlatFeePct) {
         target = p.borrowAmt * (1 + flatFee / 100);
@@ -208,32 +364,12 @@
         graceMonths: p.graceMonths || 0,
         termMonths: p.termMonths
       });
-    } // handles fixed monthly installment calculations
-    function calcFlatSeries(p) {
-      // Calculate target amount based on flat fee type
-      let target = p.borrowAmt;
-      const flatFee = parseFloat(document.getElementById('flatFee').value) || 0;
-      const isPercentage = document.getElementById('flatFeeType').value === 'percent';
-
-      if (isPercentage) {
-        target = p.borrowAmt * (1 + flatFee / 100);
-      } else {
-        target = p.borrowAmt + flatFee;
-      }
-
-      // Proceeds is the full borrow amount for flat fee loans
-      const proceeds = p.borrowAmt;
-
-      return buildSeries({
-        ...p,
-        proceeds,
-        target
-      });
     }
+    
     function calcRevshareSeries(p) {
       // Calculate net proceeds after upfront fee/discount
       let proceeds = p.borrowAmt;
-      const upfrontFee = parseFloat(document.getElementById('upfrontFee').value) || 0;
+      const upfrontFee = toNumber(document.getElementById('upfrontFee').value) || 0;
       const isPercentage = document.getElementById('upfrontFeeType').value === 'percent';
 
       if (isPercentage) {
@@ -322,25 +458,595 @@
 
       return { cf, mrrArr, principalBalances };
     }
+    /* ---------- Snapshot Functions ---------- */
+    function takeSnapshot() {
+      if (!lastCalculationResult) {
+        alert('Please run a calculation first before taking a snapshot.');
+        return;
+      }
+
+      const snapshot = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleString(),
+        dealType: dealType.value,
+        mrr: toNumber(mrr.value),
+        growthPct: parseFloat(growthPct.value),
+        borrowAmt: toNumber(borrowAmt.value),
+        termMonths: dealType.value === 'fixed' ? parseInt(termMonths.value) : null,
+        revSharePct: parseFloat(revSharePct.value) || null,
+        capMultiple: parseFloat(capMultiple.value) || null,
+        monthlyFee: toNumber(monthlyFee.value) || null,
+        monthlyFeeType: monthlyFeeType.value,
+        discountPct: toNumber(discountPct.value) || null,
+        discountType: discountType.value,
+        flatFee: toNumber(flatFee.value) || null,
+        flatFeeType: flatFeeType.value,
+        upfrontFee: toNumber(upfrontFee.value) || null,
+        upfrontFeeType: upfrontFeeType.value,
+        graceMonths: parseInt(graceMonths.value) || 0,
+        results: lastCalculationResult
+      };
+
+      snapshots.push(snapshot);
+      // Store original order when adding new snapshot
+      originalSnapshotsOrder = [...snapshots];
+      updateComparisonTable();
+    }
+
+    function updateComparisonTable() {
+      if (snapshots.length === 0) {
+        comparisonSection.classList.add('hidden');
+        return;
+      }
+
+      comparisonSection.classList.remove('hidden');
+
+      // Determine which columns to show based on non-null values across snapshots
+      const columnsToShow = {
+        dealType: true,
+        mrr: true,
+        growthPct: true,
+        borrowAmt: true,
+        termMonths: snapshots.some(s => s.termMonths !== null),
+        revSharePct: snapshots.some(s => s.revSharePct !== null),
+        capMultiple: snapshots.some(s => s.capMultiple !== null),
+        monthlyFee: snapshots.some(s => s.monthlyFee !== null && s.monthlyFee > 0),
+        discount: snapshots.some(s => (s.discountPct !== null && s.discountPct > 0) || (s.upfrontFee !== null && s.upfrontFee > 0)),
+        graceMonths: snapshots.some(s => s.graceMonths > 0)
+      };
+
+      // Build headers
+      let headers = '<tr class="text-left">';
+      headers += '<th class="p-2 border-r">Scenario</th>';
+      headers += '<th class="p-2 border-r">Type</th>';
+      headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('mrr')">
+        <div class="flex items-center gap-1">
+          <span>MRR ($)</span>
+          ${getSortIcon('mrr')}
+        </div>
+      </th>`;
+      headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('growth')">
+        <div class="flex items-center gap-1">
+          <span>Growth/mo</span>
+          ${getSortIcon('growth')}
+        </div>
+      </th>`;
+      headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('borrow')">
+        <div class="flex items-center gap-1">
+          <span>Borrow ($)</span>
+          ${getSortIcon('borrow')}
+        </div>
+      </th>`;
+      
+      if (columnsToShow.termMonths) headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('term')">
+        <div class="flex items-center gap-1">
+          <span>Term</span>
+          ${getSortIcon('term')}
+        </div>
+      </th>`;
+      if (columnsToShow.revSharePct) headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('revShare')">
+        <div class="flex items-center gap-1">
+          <span>Rev%</span>
+          ${getSortIcon('revShare')}
+        </div>
+      </th>`;
+      if (columnsToShow.capMultiple) headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('cap')">
+        <div class="flex items-center gap-1">
+          <span>Cap</span>
+          ${getSortIcon('cap')}
+        </div>
+      </th>`;
+      if (columnsToShow.monthlyFee) headers += '<th class="p-2 border-r">Mo. Fee</th>';
+      if (columnsToShow.discount) headers += '<th class="p-2 border-r">Discount</th>';
+      if (columnsToShow.graceMonths) headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('grace')">
+        <div class="flex items-center gap-1">
+          <span>Grace</span>
+          ${getSortIcon('grace')}
+        </div>
+      </th>`;
+      
+      headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('irr')">
+        <div class="flex items-center gap-1">
+          <span>IRR</span>
+          ${getSortIcon('irr')}
+        </div>
+      </th>`;
+      headers += `<th class="p-2 border-r cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('dpi')">
+        <div class="flex items-center gap-1">
+          <span>DPI ≥ 1</span>
+          ${getSortIcon('dpi')}
+        </div>
+      </th>`;
+      headers += `<th class="p-2 cursor-pointer hover:bg-gray-200 select-none" onclick="sortTable('termination')">
+        <div class="flex items-center gap-1">
+          <span>Term.</span>
+          ${getSortIcon('termination')}
+        </div>
+      </th>`;
+      headers += '</tr>';
+      
+      comparisonHead.innerHTML = headers;
+
+      // Build rows
+      let rows = '';
+      snapshots.forEach((snapshot, index) => {
+        rows += `<tr class="border-b hover:bg-gray-50 group relative" draggable="true" data-index="${index}">`;
+        rows += `<td class="p-2 border-r">
+          <div class="flex items-center justify-between gap-1 relative">
+            <!-- Drag handle (left) -->
+            <div class="opacity-0 group-hover:opacity-100 transition-all cursor-grab active:cursor-grabbing text-gray-400 hover:text-indigo-600 flex-shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 9h16.5m-16.5 6.75h16.5" />
+              </svg>
+            </div>
+            
+            <!-- Center: number by default, rerun icon on hover -->
+            <div class="flex-1 flex items-center justify-center relative min-w-[24px]">
+              <span class="group-hover:hidden transition-opacity font-medium">${index + 1}</span>
+              <button onclick="replaySnapshot(${snapshot.id})" 
+                      class="hidden group-hover:block text-gray-400 hover:text-indigo-600 transition-colors absolute" 
+                      title="Rerun this scenario">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Trash icon (right) -->
+            <button onclick="removeSnapshot(${snapshot.id})" 
+                    class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-red-600 transition-all flex-shrink-0" 
+                    title="Remove this scenario">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+              </svg>
+            </button>
+          </div>
+        </td>`;
+        rows += `<td class="p-2 border-r text-sm">${snapshot.dealType === 'fixed' ? 'Fixed' : 'Rev Share'}</td>`;
+        rows += `<td class="p-2 border-r text-sm">${toCompactCurrency(snapshot.mrr)}</td>`;
+        rows += `<td class="p-2 border-r text-sm">${snapshot.growthPct.toFixed(1)}%</td>`;
+        rows += `<td class="p-2 border-r text-sm">${toCompactCurrency(snapshot.borrowAmt)}</td>`;
+        
+        if (columnsToShow.termMonths) {
+          rows += `<td class="p-2 border-r text-sm">${snapshot.termMonths ? snapshot.termMonths + ' mo' : 'N/A'}</td>`;
+        }
+        if (columnsToShow.revSharePct) {
+          rows += `<td class="p-2 border-r text-sm">${snapshot.revSharePct ? snapshot.revSharePct.toFixed(1) + '%' : 'N/A'}</td>`;
+        }
+        if (columnsToShow.capMultiple) {
+          rows += `<td class="p-2 border-r text-sm">${snapshot.capMultiple ? snapshot.capMultiple.toFixed(1) + 'x' : 'N/A'}</td>`;
+        }
+        if (columnsToShow.monthlyFee) {
+          const feeDisplay = snapshot.monthlyFee > 0 ? 
+            (snapshot.monthlyFeeType === 'percent' ? `${snapshot.monthlyFee}%` : toCompactCurrency(snapshot.monthlyFee)) : 'N/A';
+          rows += `<td class="p-2 border-r text-sm">${feeDisplay}</td>`;
+        }
+        if (columnsToShow.discount) {
+          let discountDisplay = 'N/A';
+          if (snapshot.discountPct > 0) {
+            discountDisplay = snapshot.discountType === 'percent' ? `${snapshot.discountPct}%` : toCompactCurrency(snapshot.discountPct);
+          } else if (snapshot.upfrontFee > 0) {
+            discountDisplay = snapshot.upfrontFeeType === 'percent' ? `${snapshot.upfrontFee}%` : toCompactCurrency(snapshot.upfrontFee);
+          }
+          rows += `<td class="p-2 border-r text-sm">${discountDisplay}</td>`;
+        }
+        if (columnsToShow.graceMonths) {
+          rows += `<td class="p-2 border-r text-sm">${snapshot.graceMonths} mo</td>`;
+        }
+        
+        rows += `<td class="p-2 border-r text-sm font-medium">${(snapshot.results.aIRR * 100).toFixed(2)}%</td>`;
+        rows += `<td class="p-2 border-r text-sm">${snapshot.results.firstDPIMonth > 0 ? `Mo ${snapshot.results.firstDPIMonth}` : 'N/A'}</td>`;
+        rows += `<td class="p-2 text-sm">Mo ${snapshot.results.terminationMonth}</td>`;
+        rows += '</tr>';
+      });
+      
+      comparisonBody.innerHTML = rows;
+      
+      // Setup drag and drop event listeners
+      setupDragAndDrop();
+    }
+
+    function setupDragAndDrop() {
+      const rows = comparisonBody.querySelectorAll('tr[draggable="true"]');
+      
+      rows.forEach(row => {
+        row.addEventListener('dragstart', handleDragStart);
+        row.addEventListener('dragover', handleDragOver);
+        row.addEventListener('drop', handleDrop);
+        row.addEventListener('dragenter', handleDragEnter);
+        row.addEventListener('dragleave', handleDragLeave);
+        row.addEventListener('dragend', handleDragEnd);
+      });
+    }
+
+    function handleDragStart(e) {
+      draggedRowIndex = parseInt(this.getAttribute('data-index'));
+      this.style.opacity = '0.4';
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/html', this.innerHTML);
+    }
+
+    function handleDragOver(e) {
+      if (e.preventDefault) {
+        e.preventDefault();
+      }
+      e.dataTransfer.dropEffect = 'move';
+      return false;
+    }
+
+    function handleDragEnter(e) {
+      this.classList.add('bg-indigo-50', 'border-indigo-300');
+    }
+
+    function handleDragLeave(e) {
+      this.classList.remove('bg-indigo-50', 'border-indigo-300');
+    }
+
+    function handleDrop(e) {
+      if (e.stopPropagation) {
+        e.stopPropagation();
+      }
+      
+      const targetIndex = parseInt(this.getAttribute('data-index'));
+      
+      if (draggedRowIndex !== null && draggedRowIndex !== targetIndex) {
+        // Reorder snapshots array
+        const draggedSnapshot = snapshots[draggedRowIndex];
+        snapshots.splice(draggedRowIndex, 1);
+        snapshots.splice(targetIndex, 0, draggedSnapshot);
+        
+        // Update original order and reset sort
+        originalSnapshotsOrder = [...snapshots];
+        currentSort.column = null;
+        currentSort.direction = null;
+        
+        // Update table
+        updateComparisonTable();
+      }
+      
+      return false;
+    }
+
+    function handleDragEnd(e) {
+      this.style.opacity = '1';
+      
+      // Remove all drag styling
+      const rows = comparisonBody.querySelectorAll('tr[draggable="true"]');
+      rows.forEach(row => {
+        row.classList.remove('bg-indigo-50', 'border-indigo-300');
+      });
+      
+      draggedRowIndex = null;
+    }
+
+    function getSortIcon(column) {
+      if (currentSort.column !== column) {
+        // Unsorted - show both arrows in gray
+        return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-400">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
+        </svg>`;
+      } else if (currentSort.direction === 'desc') {
+        // Descending - down arrow
+        return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-indigo-600">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+        </svg>`;
+      } else if (currentSort.direction === 'asc') {
+        // Ascending - up arrow
+        return `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-indigo-600">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+        </svg>`;
+      }
+    }
+
+    function sortTable(column) {
+      // Cycle through sort states: null -> desc -> asc -> null
+      if (currentSort.column === column) {
+        if (currentSort.direction === null) {
+          currentSort.direction = 'desc';
+        } else if (currentSort.direction === 'desc') {
+          currentSort.direction = 'asc';
+        } else {
+          // Reset to original order
+          currentSort.column = null;
+          currentSort.direction = null;
+          snapshots = [...originalSnapshotsOrder];
+          updateComparisonTable();
+          return;
+        }
+      } else {
+        // New column, start with descending
+        currentSort.column = column;
+        currentSort.direction = 'desc';
+      }
+
+      // Perform stable sort
+      const sortedSnapshots = [...snapshots];
+      sortedSnapshots.sort((a, b) => {
+        let aVal, bVal;
+
+        switch (column) {
+          case 'mrr':
+            aVal = a.mrr;
+            bVal = b.mrr;
+            break;
+          case 'growth':
+            aVal = a.growthPct;
+            bVal = b.growthPct;
+            break;
+          case 'borrow':
+            aVal = a.borrowAmt;
+            bVal = b.borrowAmt;
+            break;
+          case 'term':
+            aVal = a.termMonths || 0;
+            bVal = b.termMonths || 0;
+            break;
+          case 'revShare':
+            aVal = a.revSharePct || 0;
+            bVal = b.revSharePct || 0;
+            break;
+          case 'cap':
+            aVal = a.capMultiple || 0;
+            bVal = b.capMultiple || 0;
+            break;
+          case 'grace':
+            aVal = a.graceMonths || 0;
+            bVal = b.graceMonths || 0;
+            break;
+          case 'irr':
+            aVal = a.results.aIRR;
+            bVal = b.results.aIRR;
+            break;
+          case 'dpi':
+            aVal = a.results.firstDPIMonth > 0 ? a.results.firstDPIMonth : 999;
+            bVal = b.results.firstDPIMonth > 0 ? b.results.firstDPIMonth : 999;
+            break;
+          case 'termination':
+            aVal = a.results.terminationMonth;
+            bVal = b.results.terminationMonth;
+            break;
+          default:
+            return 0;
+        }
+
+        const comparison = aVal - bVal;
+        return currentSort.direction === 'desc' ? -comparison : comparison;
+      });
+
+      snapshots = sortedSnapshots;
+      updateComparisonTable();
+    }
+
+    function removeSnapshot(id) {
+      snapshots = snapshots.filter(s => s.id !== id);
+      originalSnapshotsOrder = [...snapshots];
+      // Reset sort when removing
+      currentSort.column = null;
+      currentSort.direction = null;
+      updateComparisonTable();
+    }
+
+    function replaySnapshot(id) {
+      // Find the snapshot by id
+      const snapshot = snapshots.find(s => s.id === id);
+      if (!snapshot) {
+        console.error('Snapshot not found:', id);
+        return;
+      }
+
+      // Set the deal type first
+      dealType.value = snapshot.dealType;
+      toggleFields(); // This will show/hide appropriate fields
+
+      // Populate form fields with snapshot values
+      mrr.value = formatNumber(snapshot.mrr);
+      growthPct.value = snapshot.growthPct.toFixed(1);
+      borrowAmt.value = formatNumber(snapshot.borrowAmt);
+      graceMonths.value = snapshot.graceMonths || 0;
+
+      // Sync the split input fields
+      syncMrrToArr();
+      syncMrrGrowthToArr();
+      syncBorrowToAdvance();
+
+      // Populate deal-type specific fields
+      if (snapshot.dealType === 'fixed') {
+        termMonths.value = snapshot.termMonths || '';
+        discountPct.value = snapshot.discountPct ? formatNumber(snapshot.discountPct) : '0';
+        discountType.value = snapshot.discountType || 'percent';
+        flatFee.value = snapshot.flatFee ? formatNumber(snapshot.flatFee) : '0';
+        flatFeeType.value = snapshot.flatFeeType || 'percent';
+      } else { // revshare
+        revSharePct.value = snapshot.revSharePct || '';
+        capMultiple.value = snapshot.capMultiple || '';
+        upfrontFee.value = snapshot.upfrontFee ? formatNumber(snapshot.upfrontFee) : '0';
+        upfrontFeeType.value = snapshot.upfrontFeeType || 'dollar';
+        monthlyFee.value = snapshot.monthlyFee ? formatNumber(snapshot.monthlyFee) : '0';
+        monthlyFeeType.value = snapshot.monthlyFeeType || 'percent';
+      }
+
+      // Scroll to top to see the form
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Trigger the calculation after a brief delay to ensure all values are set
+      setTimeout(() => {
+        runBtn.click();
+      }, 100);
+    }
+
+    function clearAllSnapshots() {
+      snapshots = [];
+      originalSnapshotsOrder = [];
+      // Reset sort when clearing
+      currentSort.column = null;
+      currentSort.direction = null;
+      updateComparisonTable();
+    }
+
+    function downloadComparisonCSV() {
+      if (snapshots.length === 0) {
+        alert('No snapshots to export. Please take at least one snapshot first.');
+        return;
+      }
+
+      // Determine which columns to show (same logic as updateComparisonTable)
+      const columnsToShow = {
+        dealType: true,
+        mrr: true,
+        growthPct: true,
+        borrowAmt: true,
+        termMonths: snapshots.some(s => s.termMonths !== null),
+        revSharePct: snapshots.some(s => s.revSharePct !== null),
+        capMultiple: snapshots.some(s => s.capMultiple !== null),
+        monthlyFee: snapshots.some(s => s.monthlyFee !== null && s.monthlyFee > 0),
+        discount: snapshots.some(s => (s.discountPct !== null && s.discountPct > 0) || (s.upfrontFee !== null && s.upfrontFee > 0)),
+        graceMonths: snapshots.some(s => s.graceMonths > 0)
+      };
+
+      // Build CSV header row
+      let csvContent = '#,Type,MRR ($),Growth/mo,Borrow ($)';
+      if (columnsToShow.termMonths) csvContent += ',Term';
+      if (columnsToShow.revSharePct) csvContent += ',Rev%';
+      if (columnsToShow.capMultiple) csvContent += ',Cap';
+      if (columnsToShow.monthlyFee) csvContent += ',Mo. Fee';
+      if (columnsToShow.discount) csvContent += ',Discount';
+      if (columnsToShow.graceMonths) csvContent += ',Grace';
+      csvContent += ',IRR,DPI >= 1,Termination\n';
+
+      // Build CSV data rows
+      snapshots.forEach((snapshot, index) => {
+        let row = `${index + 1},`;
+        row += `${snapshot.dealType === 'fixed' ? 'Fixed' : 'Rev Share'},`;
+        row += `${snapshot.mrr},`;
+        row += `${snapshot.growthPct.toFixed(1)}%,`;
+        row += `${snapshot.borrowAmt}`;
+
+        if (columnsToShow.termMonths) {
+          row += `,${snapshot.termMonths ? snapshot.termMonths + ' mo' : 'N/A'}`;
+        }
+        if (columnsToShow.revSharePct) {
+          row += `,${snapshot.revSharePct ? snapshot.revSharePct.toFixed(1) + '%' : 'N/A'}`;
+        }
+        if (columnsToShow.capMultiple) {
+          row += `,${snapshot.capMultiple ? snapshot.capMultiple.toFixed(1) + 'x' : 'N/A'}`;
+        }
+        if (columnsToShow.monthlyFee) {
+          const feeDisplay = snapshot.monthlyFee > 0 ? 
+            (snapshot.monthlyFeeType === 'percent' ? `${snapshot.monthlyFee}%` : snapshot.monthlyFee) : 'N/A';
+          row += `,${feeDisplay}`;
+        }
+        if (columnsToShow.discount) {
+          let discountDisplay = 'N/A';
+          if (snapshot.discountPct > 0) {
+            discountDisplay = snapshot.discountType === 'percent' ? `${snapshot.discountPct}%` : snapshot.discountPct;
+          } else if (snapshot.upfrontFee > 0) {
+            discountDisplay = snapshot.upfrontFeeType === 'percent' ? `${snapshot.upfrontFee}%` : snapshot.upfrontFee;
+          }
+          row += `,${discountDisplay}`;
+        }
+        if (columnsToShow.graceMonths) {
+          row += `,${snapshot.graceMonths} mo`;
+        }
+
+        row += `,${(snapshot.results.aIRR * 100).toFixed(2)}%`;
+        row += `,${snapshot.results.firstDPIMonth > 0 ? 'Mo ' + snapshot.results.firstDPIMonth : 'N/A'}`;
+        row += `,Mo ${snapshot.results.terminationMonth}`;
+        
+        csvContent += row + '\n';
+      });
+
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      
+      // Generate filename with date and timestamp (underscores only)
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10).replace(/-/g, '_'); // YYYY_MM_DD
+      const timeStr = now.toTimeString().slice(0, 8).replace(/:/g, '_'); // HH_MM_SS
+      const filename = `rbf_comparison_${dateStr}_${timeStr}.csv`;
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', filename);
+      link.style.visibility = 'hidden';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
     /* ---------- UI Helpers ---------- */
     function toggleFields() {
       const dealTypeValue = dealType.value;
+      const previousType = dealTypeValue === 'fixed' ? 'revshare' : 'fixed';
+      
+      // Save current values before switching
+      if (previousType === 'fixed') {
+        savedValues.fixed.termMonths = termMonths.value || '12';
+        savedValues.fixed.discountPct = discountPct.value || '0';
+        savedValues.fixed.discountType = discountType.value;
+        savedValues.fixed.flatFee = flatFee.value || '0';
+        savedValues.fixed.flatFeeType = flatFeeType.value;
+      } else {
+        savedValues.revshare.revSharePct = revSharePct.value || '5';
+        savedValues.revshare.capMultiple = capMultiple.value || '1.5';
+        savedValues.revshare.upfrontFee = upfrontFee.value || '0';
+        savedValues.revshare.upfrontFeeType = upfrontFeeType.value;
+        savedValues.revshare.monthlyFee = monthlyFee.value || '0';
+        savedValues.revshare.monthlyFeeType = monthlyFeeType.value;
+      }
+      
       // Hide all fields
       document.querySelectorAll('[data-field]').forEach(el => {
         el.classList.add('hidden');
       });
 
-      // Show fields for selected type
+      // Show fields for selected type and restore saved values
       if (dealTypeValue === 'fixed') {
         // Show fixed fields and shared fields
         document.querySelectorAll('[data-field~="fixed"]').forEach(el => el.classList.remove('hidden'));
         document.querySelectorAll('[data-field~="flat discount revshare"]').forEach(el => el.classList.remove('hidden'));
         termContainer.classList.remove('hidden');
+        
+        // Restore saved fixed values
+        termMonths.value = savedValues.fixed.termMonths;
+        discountPct.value = savedValues.fixed.discountPct;
+        discountType.value = savedValues.fixed.discountType;
+        flatFee.value = savedValues.fixed.flatFee;
+        flatFeeType.value = savedValues.fixed.flatFeeType;
       } else if (dealTypeValue === 'revshare') {
         // Show revshare fields and shared fields
         document.querySelectorAll('[data-field~="revshare"]').forEach(el => el.classList.remove('hidden'));
         document.querySelectorAll('[data-field~="flat discount revshare"]').forEach(el => el.classList.remove('hidden'));
         termContainer.classList.add('hidden');
+        
+        // Restore saved revshare values
+        revSharePct.value = savedValues.revshare.revSharePct;
+        capMultiple.value = savedValues.revshare.capMultiple;
+        upfrontFee.value = savedValues.revshare.upfrontFee;
+        upfrontFeeType.value = savedValues.revshare.upfrontFeeType;
+        monthlyFee.value = savedValues.revshare.monthlyFee;
+        monthlyFeeType.value = savedValues.revshare.monthlyFeeType;
       }
     }
     toggleFields(); dealType.addEventListener('change', toggleFields);
@@ -354,23 +1060,43 @@
       document.getElementById('dealType').value = preset.dealType;
       toggleFields();
 
-      document.getElementById('mrr').value = preset.mrr || '';
+      document.getElementById('mrr').value = preset.mrr ? formatNumber(preset.mrr) : '';
       document.getElementById('growthPct').value = preset.growthPct || '';
-      document.getElementById('borrowAmt').value = preset.borrowAmt || '';
+      document.getElementById('borrowAmt').value = preset.borrowAmt ? formatNumber(preset.borrowAmt) : '';
+      
+      // Sync ARR values after setting MRR
+      syncMrrToArr();
+      syncMrrGrowthToArr();
+      syncBorrowToAdvance();
 
       if (preset.dealType === 'fixed') {
         document.getElementById('termMonths').value = preset.termMonths || '';
-        document.getElementById('discountPct').value = preset.discountPct || '';
+        document.getElementById('discountPct').value = preset.discountPct ? formatNumber(preset.discountPct) : '';
         document.getElementById('discountType').value = preset.discountType || 'percent';
-        document.getElementById('flatFee').value = preset.flatFee || '';
+        document.getElementById('flatFee').value = preset.flatFee ? formatNumber(preset.flatFee) : '';
         document.getElementById('flatFeeType').value = preset.flatFeeType || 'percent';
+        
+        // Update saved values for fixed type
+        savedValues.fixed.termMonths = preset.termMonths || '';
+        savedValues.fixed.discountPct = preset.discountPct ? formatNumber(preset.discountPct) : '0';
+        savedValues.fixed.discountType = preset.discountType || 'percent';
+        savedValues.fixed.flatFee = preset.flatFee ? formatNumber(preset.flatFee) : '0';
+        savedValues.fixed.flatFeeType = preset.flatFeeType || 'percent';
       } else { // revshare
         document.getElementById('revSharePct').value = preset.revSharePct || '';
         document.getElementById('capMultiple').value = preset.capMultiple || '';
-        document.getElementById('upfrontFee').value = preset.upfrontFee || '';
+        document.getElementById('upfrontFee').value = preset.upfrontFee ? formatNumber(preset.upfrontFee) : '';
         document.getElementById('upfrontFeeType').value = preset.upfrontFeeType || 'dollar';
-        document.getElementById('monthlyFee').value = preset.monthlyFee || '';
+        document.getElementById('monthlyFee').value = preset.monthlyFee ? formatNumber(preset.monthlyFee) : '';
         document.getElementById('monthlyFeeType').value = preset.monthlyFeeType || 'percent';
+        
+        // Update saved values for revshare type
+        savedValues.revshare.revSharePct = preset.revSharePct || '';
+        savedValues.revshare.capMultiple = preset.capMultiple || '';
+        savedValues.revshare.upfrontFee = preset.upfrontFee ? formatNumber(preset.upfrontFee) : '0';
+        savedValues.revshare.upfrontFeeType = preset.upfrontFeeType || 'dollar';
+        savedValues.revshare.monthlyFee = preset.monthlyFee ? formatNumber(preset.monthlyFee) : '0';
+        savedValues.revshare.monthlyFeeType = preset.monthlyFeeType || 'percent';
       }
 
       document.getElementById('graceMonths').value = preset.graceMonths || '0';
@@ -462,21 +1188,200 @@
       populatePresetDropdown();
     }
 
+    /* ---------- Number Formatting Functions ---------- */
+    function addNumberFormatting(input) {
+      input.addEventListener('input', function() {
+        // Store cursor position
+        const cursorPos = this.selectionStart;
+        const oldValue = this.value;
+        const oldLength = oldValue.length;
+        
+        // Remove existing commas
+        const cleanValue = oldValue.replace(/,/g, '');
+        
+        // Check if it's a valid number (allow incomplete decimals like "123.")
+        if (cleanValue && !isNaN(cleanValue) || cleanValue.endsWith('.')) {
+          const numericValue = parseFloat(cleanValue);
+          if (!isNaN(numericValue)) {
+            this.value = formatNumber(numericValue);
+          } else if (cleanValue.endsWith('.')) {
+            // Keep the decimal point for user input
+            const intPart = cleanValue.slice(0, -1);
+            if (intPart && !isNaN(intPart)) {
+              this.value = formatNumber(parseFloat(intPart)) + '.';
+            }
+          }
+          
+          // Adjust cursor position for added commas
+          const newLength = this.value.length;
+          const newCursorPos = cursorPos + (newLength - oldLength);
+          this.setSelectionRange(newCursorPos, newCursorPos);
+        }
+      });
+      
+      // Handle blur to ensure proper formatting
+      input.addEventListener('blur', function() {
+        const numericValue = this.value.replace(/,/g, '');
+        if (numericValue && !isNaN(numericValue)) {
+          this.value = formatNumber(parseFloat(numericValue));
+        }
+      });
+      
+      // Handle focus to allow easy editing
+      input.addEventListener('focus', function() {
+        // Optionally remove commas on focus for easier editing
+        // this.value = this.value.replace(/,/g, '');
+      });
+    }
+
+    // Apply number formatting to relevant inputs
+    addNumberFormatting(mrr);
+    addNumberFormatting(arr);
+    addNumberFormatting(borrowAmt);
+    addNumberFormatting(discountPct);
+    addNumberFormatting(flatFee);
+    addNumberFormatting(upfrontFee);
+    addNumberFormatting(monthlyFee);
+
+    /* ---------- MRR/ARR Synchronization ---------- */
+    function syncMrrToArr() {
+      const mrrValue = toNumber(mrr.value);
+      const arrValue = mrrValue * 12;
+      arr.value = formatNumber(arrValue);
+      // Update borrow/advance based on which was last edited
+      if (lastEditedBorrowField === 'advance') {
+        // If user last edited advance multiple, keep it fixed and recalculate borrow
+        syncAdvanceToBorrow();
+      } else {
+        // If user last edited borrow amount, keep it fixed and recalculate advance
+        syncBorrowToAdvance();
+      }
+    }
+
+    function syncArrToMrr() {
+      const arrValue = toNumber(arr.value);
+      const mrrValue = arrValue / 12;
+      mrr.value = formatNumber(mrrValue);
+      // Update borrow/advance based on which was last edited
+      if (lastEditedBorrowField === 'advance') {
+        // If user last edited advance multiple, keep it fixed and recalculate borrow
+        syncAdvanceToBorrow();
+      } else {
+        // If user last edited borrow amount, keep it fixed and recalculate advance
+        syncBorrowToAdvance();
+      }
+    }
+
+    function syncMrrGrowthToArr() {
+      const monthlyGrowth = parseFloat(growthPct.value) || 0;
+      const annualGrowth = (Math.pow(1 + monthlyGrowth / 100, 12) - 1) * 100;
+      arrGrowthPct.value = annualGrowth.toFixed(1);
+    }
+
+    function syncArrGrowthToMrr() {
+      const annualGrowth = parseFloat(arrGrowthPct.value) || 0;
+      const monthlyGrowth = (Math.pow(1 + annualGrowth / 100, 1/12) - 1) * 100;
+      growthPct.value = monthlyGrowth.toFixed(1);
+    }
+
+    function syncBorrowToAdvance() {
+      const borrowValue = toNumber(borrowAmt.value);
+      const mrrValue = toNumber(mrr.value);
+      if (mrrValue > 0) {
+        const advance = borrowValue / mrrValue;
+        advanceMultiple.value = advance.toFixed(1);
+      }
+    }
+
+    function syncAdvanceToBorrow() {
+      const advance = parseFloat(advanceMultiple.value) || 0;
+      const mrrValue = toNumber(mrr.value);
+      const borrowValue = advance * mrrValue;
+      borrowAmt.value = formatNumber(borrowValue);
+    }
+
+    // Add event listeners for MRR/ARR synchronization
+    mrr.addEventListener('input', syncMrrToArr);
+    mrr.addEventListener('blur', syncMrrToArr);
+    arr.addEventListener('input', syncArrToMrr);
+    arr.addEventListener('blur', syncArrToMrr);
+    
+    growthPct.addEventListener('input', syncMrrGrowthToArr);
+    growthPct.addEventListener('blur', syncMrrGrowthToArr);
+    arrGrowthPct.addEventListener('input', syncArrGrowthToMrr);
+    arrGrowthPct.addEventListener('blur', syncArrGrowthToMrr);
+
+    borrowAmt.addEventListener('input', () => {
+      lastEditedBorrowField = 'borrow';
+      syncBorrowToAdvance();
+    });
+    borrowAmt.addEventListener('blur', () => {
+      lastEditedBorrowField = 'borrow';
+      syncBorrowToAdvance();
+    });
+    advanceMultiple.addEventListener('input', () => {
+      lastEditedBorrowField = 'advance';
+      syncAdvanceToBorrow();
+    });
+    advanceMultiple.addEventListener('blur', () => {
+      lastEditedBorrowField = 'advance';
+      syncAdvanceToBorrow();
+    });
+
+    // Initialize ARR values on page load
+    syncMrrToArr();
+    syncMrrGrowthToArr();
+    syncBorrowToAdvance();
+
+    /* ---------- Dynamic Background for Split Inputs ---------- */
+    function setupSplitInputBehavior(leftInput, rightInput, trackingCallback) {
+      // Set initial state - left is white (primary), right is grey (calculated)
+      leftInput.classList.remove('bg-gray-50');
+      rightInput.classList.add('bg-gray-50');
+
+      // When left input gets focus, make it white and right grey
+      leftInput.addEventListener('focus', () => {
+        leftInput.classList.remove('bg-gray-50');
+        rightInput.classList.add('bg-gray-50');
+        if (trackingCallback) trackingCallback('left');
+      });
+
+      // When right input gets focus, make it white and left grey
+      rightInput.addEventListener('focus', () => {
+        rightInput.classList.remove('bg-gray-50');
+        leftInput.classList.add('bg-gray-50');
+        if (trackingCallback) trackingCallback('right');
+      });
+    }
+
+    // Apply to all split input pairs
+    setupSplitInputBehavior(mrr, arr);
+    setupSplitInputBehavior(growthPct, arrGrowthPct);
+    setupSplitInputBehavior(borrowAmt, advanceMultiple, (side) => {
+      // Track which side of borrow/advance was focused
+      lastEditedBorrowField = side === 'left' ? 'borrow' : 'advance';
+    });
+
+    /* ---------- Event Listeners ---------- */
+    snapshotBtn.addEventListener('click', takeSnapshot);
+    clearSnapshots.addEventListener('click', clearAllSnapshots);
+    downloadCSV.addEventListener('click', downloadComparisonCSV);
+
     /* ---------- Run Button ---------- */
     runBtn.addEventListener('click', () => {
       // Get all form values
       const p = {
         dealType: dealType.value,
-        borrowAmt: +borrowAmt.value,
-        termMonths: +termMonths.value,
-        graceMonths: +graceMonths.value,
+        borrowAmt: toNumber(borrowAmt.value),
+        termMonths: parseInt(termMonths.value) || 0,
+        graceMonths: parseInt(graceMonths.value) || 0,
         // These will be handled in their respective calculation functions
-        discountPct: +discountPct.value,
-        revSharePct: +revSharePct.value,
-        capMultiple: +capMultiple.value,
-        mrr: +mrr.value,
-        growthPct: +growthPct.value,
-        monthlyFee: +monthlyFee.value,
+        discountPct: toNumber(discountPct.value),
+        revSharePct: parseFloat(revSharePct.value) || 0,
+        capMultiple: parseFloat(capMultiple.value) || 0,
+        mrr: toNumber(mrr.value),
+        growthPct: parseFloat(growthPct.value) || 0,
+        monthlyFee: toNumber(monthlyFee.value),
         monthlyFeeType: monthlyFeeType.value
       };
 
@@ -606,8 +1511,28 @@
 
       rows += '</tbody>';
       cashTable.innerHTML = rows;
+      
+      // Store calculation results for snapshot functionality
+      lastCalculationResult = {
+        mIRR,
+        aIRR,
+        proceeds,
+        totalRepayment,
+        firstDPIMonth,
+        terminationMonth
+      };
+      
+      // Enable snapshot button
+      snapshotBtn.disabled = false;
+      snapshotBtn.title = 'Take snapshot of current calculation';
+      
       output.classList.remove('hidden');
     });
+
+    // Global functions for inline event handlers
+    window.removeSnapshot = removeSnapshot;
+    window.replaySnapshot = replaySnapshot;
+    window.sortTable = sortTable;
   </script>
   <!-- Notion Slide-in Panel -->
   <div id="notionPanel"
