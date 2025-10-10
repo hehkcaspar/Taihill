@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taihill Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 24px;
+        }
+        
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: #f9f9f9;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .item-list {
+            margin-bottom: 20px;
+        }
+        
+        .item-card {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .item-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .item-card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            color: #333;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>Taihill Admin Panel</h1>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+    </nav>
+    
+    <div class="container">
+        <div id="alert" class="alert"></div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('portfolio')">Portfolio Companies</button>
+            <button class="tab" onclick="switchTab('team')">Team Members</button>
+        </div>
+        
+        <!-- Portfolio Tab -->
+        <div id="portfolio-content" class="tab-content active">
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="addNewItem('portfolio')">+ Add New Company</button>
+            </div>
+            <div id="portfolio-list" class="item-list">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading portfolio data...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Team Tab -->
+        <div id="team-content" class="tab-content">
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="addNewItem('team')">+ Add New Member</button>
+            </div>
+            <div id="team-list" class="item-list">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading team data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Edit Item</h2>
+                <button class="btn-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <div id="formFields"></div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-success">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let currentTab = 'portfolio';
+        let portfolioData = [];
+        let teamData = [];
+        let editingIndex = -1;
+        
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPortfolioData();
+            loadTeamData();
+        });
+        
+        // Switch between tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`${tab}-content`).classList.add('active');
+        }
+        
+        // Load portfolio data
+        async function loadPortfolioData() {
+            try {
+                const response = await fetch('/api/portfolio');
+                const result = await response.json();
+                
+                if (result.success) {
+                    portfolioData = result.data;
+                    renderPortfolio();
+                } else {
+                    showAlert('Error loading portfolio data', 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error loading portfolio', 'error');
+            }
+        }
+        
+        // Load team data
+        async function loadTeamData() {
+            try {
+                const response = await fetch('/api/team');
+                const result = await response.json();
+                
+                if (result.success) {
+                    teamData = result.data;
+                    renderTeam();
+                } else {
+                    showAlert('Error loading team data', 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error loading team', 'error');
+            }
+        }
+        
+        // Render portfolio list
+        function renderPortfolio() {
+            const container = document.getElementById('portfolio-list');
+            
+            if (portfolioData.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#999;">No portfolio companies yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = portfolioData.map((item, index) => `
+                <div class="item-card">
+                    <h3>${item.title}</h3>
+                    <p><strong>Link:</strong> <a href="${item.link}" target="_blank">${item.link}</a></p>
+                    <p><strong>Image:</strong> ${item.image}</p>
+                    <p><strong>Description:</strong> ${item.description}</p>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="editItem('portfolio', ${index})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteItem('portfolio', ${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Render team list
+        function renderTeam() {
+            const container = document.getElementById('team-list');
+            
+            if (teamData.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#999;">No team members yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = teamData.map((item, index) => `
+                <div class="item-card">
+                    <h3>${item.name}</h3>
+                    <p><strong>Title:</strong> ${item.title}</p>
+                    <p><strong>Link:</strong> <a href="${item.link}" target="_blank">${item.link}</a></p>
+                    <p><strong>Image:</strong> ${item.image}</p>
+                    <p><strong>Description:</strong> ${item.description}</p>
+                    <div class="item-actions">
+                        <button class="btn btn-primary" onclick="editItem('team', ${index})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteItem('team', ${index})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Add new item
+        function addNewItem(type) {
+            editingIndex = -1;
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('modalTitle');
+            const formFields = document.getElementById('formFields');
+            
+            if (type === 'portfolio') {
+                title.textContent = 'Add New Company';
+                formFields.innerHTML = `
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Website URL *</label>
+                        <input type="url" name="link" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Path *</label>
+                        <input type="text" name="image" required>
+                        <small style="color:#999;">e.g., img/portfolio/company.png</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea name="description" required></textarea>
+                    </div>
+                `;
+            } else {
+                title.textContent = 'Add New Team Member';
+                formFields.innerHTML = `
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Title *</label>
+                        <input type="text" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>LinkedIn URL *</label>
+                        <input type="url" name="link" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Path *</label>
+                        <input type="text" name="image" required>
+                        <small style="color:#999;">e.g., img/team/person.png</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Bio / Description *</label>
+                        <textarea name="description" required></textarea>
+                    </div>
+                `;
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        // Edit item
+        function editItem(type, index) {
+            editingIndex = index;
+            const data = type === 'portfolio' ? portfolioData[index] : teamData[index];
+            const modal = document.getElementById('editModal');
+            const title = document.getElementById('modalTitle');
+            const formFields = document.getElementById('formFields');
+            
+            if (type === 'portfolio') {
+                title.textContent = 'Edit Company';
+                formFields.innerHTML = `
+                    <div class="form-group">
+                        <label>Company Name *</label>
+                        <input type="text" name="title" value="${data.title}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Website URL *</label>
+                        <input type="url" name="link" value="${data.link}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Path *</label>
+                        <input type="text" name="image" value="${data.image}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea name="description" required>${data.description}</textarea>
+                    </div>
+                `;
+            } else {
+                title.textContent = 'Edit Team Member';
+                formFields.innerHTML = `
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" value="${data.name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Title *</label>
+                        <input type="text" name="title" value="${data.title}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>LinkedIn URL *</label>
+                        <input type="url" name="link" value="${data.link}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Image Path *</label>
+                        <input type="text" name="image" value="${data.image}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bio / Description *</label>
+                        <textarea name="description" required>${data.description}</textarea>
+                    </div>
+                `;
+            }
+            
+            modal.classList.add('active');
+        }
+        
+        // Delete item
+        async function deleteItem(type, index) {
+            if (!confirm('Are you sure you want to delete this item?')) {
+                return;
+            }
+            
+            if (type === 'portfolio') {
+                portfolioData.splice(index, 1);
+                await savePortfolio();
+            } else {
+                teamData.splice(index, 1);
+                await saveTeam();
+            }
+        }
+        
+        // Save portfolio
+        async function savePortfolio() {
+            try {
+                const response = await fetch('/api/portfolio', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(portfolioData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Portfolio updated successfully!', 'success');
+                    renderPortfolio();
+                } else {
+                    showAlert('Error saving portfolio: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error saving portfolio', 'error');
+            }
+        }
+        
+        // Save team
+        async function saveTeam() {
+            try {
+                const response = await fetch('/api/team', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(teamData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Team updated successfully!', 'success');
+                    renderTeam();
+                } else {
+                    showAlert('Error saving team: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showAlert('Connection error saving team', 'error');
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            if (currentTab === 'portfolio') {
+                if (editingIndex === -1) {
+                    portfolioData.push(data);
+                } else {
+                    portfolioData[editingIndex] = data;
+                }
+                await savePortfolio();
+            } else {
+                if (editingIndex === -1) {
+                    teamData.push(data);
+                } else {
+                    teamData[editingIndex] = data;
+                }
+                await saveTeam();
+            }
+            
+            closeModal();
+        });
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+        
+        // Show alert
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Logout
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = '/login';
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+    </script>
+</body>
+</html>
