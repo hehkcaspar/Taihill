@@ -1,55 +1,78 @@
-// Sticky Navigation and Responsive Menu
+/**
+ * Taihill Venture - Navigation and UI Scripts
+ * Handles sticky navigation, scroll highlighting, and responsive menu
+ */
 
-document.addEventListener('DOMContentLoaded', function () {
-    // Sticky Navigation
+document.addEventListener('DOMContentLoaded', () => {
+    initStickyNavigation();
+    initScrollHighlight();
+    initMobileMenuCollapse();
+});
+
+/**
+ * Initialize sticky navigation on scroll
+ */
+function initStickyNavigation() {
     const mainMenu = document.querySelector('.main-menu-container');
     const homeSection = document.querySelector('#home');
+    
+    if (!mainMenu || !homeSection) return;
 
-    window.addEventListener('scroll', function () {
-        if (window.scrollY > homeSection.offsetHeight) {
-            mainMenu.classList.add('sticky-top');
-            mainMenu.style.transition = 'top 0.4s ease-in-out';
-        } else {
-            mainMenu.classList.remove('sticky-top');
-        }
-    });
+    const handleScroll = () => {
+        const shouldStick = window.scrollY > homeSection.offsetHeight;
+        mainMenu.classList.toggle('sticky-top', shouldStick);
+    };
 
-    // Navigation Highlight on Scroll
+    window.addEventListener('scroll', handleScroll, { passive: true });
+}
+
+/**
+ * Highlight active navigation link based on scroll position
+ */
+function initScrollHighlight() {
     const sections = document.querySelectorAll('section');
     const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+    
+    if (!sections.length || !navLinks.length) return;
 
-    function setActiveNav() {
-        let index = sections.length;
-        while (--index && window.scrollY + 100 < sections[index].offsetTop) {}
-        navLinks.forEach((link) => link.classList.remove('active'));
-        if (navLinks[index]) {
-            navLinks[index].classList.add('active');
-        }
-    }
+    const setActiveNav = () => {
+        let currentIndex = sections.length;
+        const scrollOffset = window.scrollY + 100;
 
+        // Find the current section
+        while (--currentIndex && scrollOffset < sections[currentIndex].offsetTop) {}
+
+        // Update active state
+        navLinks.forEach(link => link.classList.remove('active'));
+        navLinks[currentIndex]?.classList.add('active');
+    };
+
+    // Initial check
     setActiveNav();
-    window.addEventListener('scroll', setActiveNav);
+    
+    // Listen to scroll events
+    window.addEventListener('scroll', setActiveNav, { passive: true });
+}
 
-    // Responsive Nav Toggle for Submenus
-    const toggleNavButtons = document.querySelectorAll('.toggle_nav_button');
-    toggleNavButtons.forEach(button => {
-        button.addEventListener('click', function () {
-            const subMenu = this.previousElementSibling;
-            if (subMenu && subMenu.classList.contains('sub-menu')) {
-                subMenu.classList.toggle('show');
-                this.textContent = subMenu.classList.contains('show') ? '-' : '+';
-            }
-        });
-    });
-
-    // Collapse mobile menu on link click
-    const navLinksCollapse = document.querySelectorAll('.navbar-nav .nav-link');
+/**
+ * Collapse mobile menu when a link is clicked
+ */
+function initMobileMenuCollapse() {
+    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
     const navbarCollapse = document.querySelector('.navbar-collapse');
-    navLinksCollapse.forEach((link) => {
+    
+    if (!navbarCollapse) return;
+
+    navLinks.forEach(link => {
         link.addEventListener('click', () => {
             if (navbarCollapse.classList.contains('show')) {
-                new bootstrap.Collapse(navbarCollapse).toggle();
+                const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse);
+                if (bsCollapse) {
+                    bsCollapse.hide();
+                } else {
+                    new bootstrap.Collapse(navbarCollapse).hide();
+                }
             }
         });
     });
-});
+}

@@ -3,363 +3,959 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taihill Admin Panel</title>
+    <title>Taihill Admin Dashboard</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Croppie CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.css">
+    
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --sidebar-width: 260px;
+            --navbar-height: 60px;
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f5f5;
+            overflow-x: hidden;
+            background: #f8f9fa;
         }
         
-        .navbar {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        .navbar h1 {
-            font-size: 24px;
-        }
-        
-        .btn-logout {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 1px solid white;
-            padding: 8px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .btn-logout:hover {
-            background: rgba(255,255,255,0.3);
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        
-        .tabs {
-            display: flex;
-            background: white;
-            border-radius: 10px 10px 0 0;
-            overflow: hidden;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        .tab {
-            flex: 1;
-            padding: 15px 20px;
-            background: white;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: 600;
-            color: #666;
-            transition: all 0.3s;
-            border-bottom: 3px solid transparent;
-        }
-        
-        .tab:hover {
-            background: #f9f9f9;
-        }
-        
-        .tab.active {
-            color: #667eea;
-            border-bottom-color: #667eea;
-        }
-        
-        .tab-content {
-            background: white;
-            padding: 30px;
-            border-radius: 0 0 10px 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            display: none;
-        }
-        
-        .tab-content.active {
-            display: block;
-        }
-        
-        .alert {
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 5px;
-            display: none;
-        }
-        
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        
-        .item-list {
-            margin-bottom: 20px;
-        }
-        
-        .item-card {
-            background: #f9f9f9;
-            padding: 20px;
-            margin-bottom: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-        }
-        
-        .item-card h3 {
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .item-card p {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-        
-        .item-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-        }
-        
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary {
-            background: #667eea;
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            background: #5568d3;
-        }
-        
-        .btn-success {
-            background: #28a745;
-            color: white;
-        }
-        
-        .btn-success:hover {
-            background: #218838;
-        }
-        
-        .btn-danger {
-            background: #dc3545;
-            color: white;
-        }
-        
-        .btn-danger:hover {
-            background: #c82333;
-        }
-        
-        .btn-secondary {
-            background: #6c757d;
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            background: #5a6268;
-        }
-        
-        .modal {
-            display: none;
+        /* Top Navbar */
+        .top-navbar {
             position: fixed;
             top: 0;
             left: 0;
+            right: 0;
+            height: var(--navbar-height);
+            background: white;
+            border-bottom: 1px solid #dee2e6;
+            z-index: 1030;
+            padding: 0 1.5rem;
+        }
+        
+        .navbar-brand-custom {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: var(--navbar-height);
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid #dee2e6;
+            overflow-y: auto;
+            z-index: 1020;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+        
+        .nav-section-title {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-item-custom {
+            padding: 0.75rem 1.5rem;
+            color: #495057;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .nav-item-custom:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+        
+        .nav-item-custom.active {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, transparent 100%);
+            color: #667eea;
+            border-left: 3px solid #667eea;
+        }
+        
+        .nav-item-custom i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+        
+        .nav-item-badge {
+            margin-left: auto;
+            font-size: 0.75rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            padding: 2rem;
+            min-height: calc(100vh - var(--navbar-height));
+        }
+        
+        /* Page Header */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 0.95rem;
+        }
+        
+        /* Item Cards - Mimicking Frontend */
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .item-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: default;
+            border: 2px solid transparent;
+        }
+        
+        .item-card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        
+        .item-card.sortable-ghost {
+            opacity: 0.4 !important;
+        }
+        
+        .item-card.sortable-drag {
+            opacity: 1 !important;
+            transform: rotate(2deg);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            filter: none !important;
+        }
+        
+        .item-card.hidden {
+            opacity: 0.4;
+            filter: grayscale(20%);
+            border-color: #ffc107;
+            position: relative;
+        }
+        
+        .item-card.hidden:hover {
+            opacity: 0.6;
+            filter: grayscale(10%);
+            transform: translateY(-2px);
+        }
+        
+        .item-card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #f8f9fa;
+            padding: 1rem;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .item-card-image-wrapper {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .item-card-image-wrapper:hover .image-overlay {
+            opacity: 1;
+        }
+        
+        .image-overlay .btn {
+            transform: translateY(10px);
+            transition: transform 0.3s;
+        }
+        
+        .item-card-image-wrapper:hover .image-overlay .btn {
+            transform: translateY(0);
+        }
+        
+        .item-card-body {
+            padding: 1.25rem;
+        }
+        
+        .item-card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 0.5rem;
+        }
+        
+        .item-card-subtitle {
+            font-size: 0.9rem;
+            color: #667eea;
+            margin-bottom: 0.75rem;
+        }
+        
+        .item-card-description {
+            font-size: 0.9rem;
+            color: #6c757d;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .item-card-link {
+            font-size: 0.85rem;
+            color: #667eea;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .item-card-link:hover {
+            text-decoration: underline;
+        }
+        
+        .item-card-link i {
+            margin-right: 5px;
+        }
+        
+        .item-card-actions {
+            display: flex;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .drag-handle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: move;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+        
+        .drag-handle:hover {
+            background: rgba(102, 126, 234, 0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .drag-handle i {
+            color: #6c757d;
+            font-size: 1.2rem;
+        }
+        
+        .drag-handle:hover i {
+            color: #667eea;
+        }
+        
+        /* Modal Improvements */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 1.5rem;
+        }
+        
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+        
+        .modal-body {
+            padding: 2rem;
+        }
+        
+        .modal-footer {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 0 0 15px 15px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6c757d;
+        }
+        
+        /* Image Picker Styles */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .image-grid-item {
+            position: relative;
+            aspect-ratio: 1;
+            border: 3px solid transparent;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .image-grid-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .image-grid-item.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .image-grid-item img {
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 1000;
+            object-fit: cover;
+        }
+        
+        .image-grid-item-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .image-grid-item:hover .image-grid-item-info {
+            opacity: 1;
+        }
+        
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .upload-area.dragover {
+            transform: scale(1.02);
+        }
+        
+        .upload-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 1rem auto;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .upload-preview.show {
+            display: block;
+        }
+        
+        .upload-preview-side {
+            max-width: 100%;
+            max-height: 380px;
+            border-radius: 8px;
+        }
+        
+        /* Croppie Container */
+        .croppie-container-wrapper {
+            width: 100%;
+            height: 400px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
             align-items: center;
             justify-content: center;
         }
         
-        .modal.active {
+        .croppie-controls {
+            margin-top: 1rem;
             display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
         }
         
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            max-width: 600px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
+        .crop-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
         }
         
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
         }
         
-        .modal-header h2 {
-            color: #333;
+        /* Loading State */
+        .loading-state {
+            text-align: center;
+            padding: 4rem 2rem;
         }
         
-        .btn-close {
-            background: none;
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .item-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Button Gradient */
+        .btn-gradient {
+            background: var(--primary-gradient);
             border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #999;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #333;
+            color: white;
             font-weight: 600;
         }
         
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
+        .btn-gradient:hover {
+            opacity: 0.9;
+            color: white;
         }
         
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
+        /* Badge Custom */
+        .badge-custom {
+            background: var(--primary-gradient);
         }
         
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: #666;
+        /* Version History Styles */
+        #versionHistoryList .card {
+            transition: all 0.3s;
         }
         
-        .spinner {
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
+        #versionHistoryList .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
         }
         
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        #versionHistoryList .btn-outline-primary:hover {
+            background: var(--primary-gradient);
+            border-color: transparent;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <h1>Taihill Admin Panel</h1>
-        <button class="btn-logout" onclick="logout()">Logout</button>
+    <!-- Top Navbar -->
+    <nav class="top-navbar d-flex align-items-center">
+        <button class="btn btn-link d-md-none me-3" id="sidebarToggle">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="navbar-brand-custom">
+            <i class="bi bi-speedometer2"></i> Taihill Dashboard
+        </div>
+        <div class="ms-auto d-flex align-items-center">
+            <span class="text-muted me-3 d-none d-md-inline">
+                <i class="bi bi-person-circle"></i> Admin
+            </span>
+            <button class="btn btn-warning btn-sm me-2 d-none" id="publishBtn" onclick="publishChanges()">
+                <i class="bi bi-upload"></i> Publish Changes
+            </button>
+            <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </div>
     </nav>
     
-    <div class="container">
-        <div id="alert" class="alert"></div>
-        
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab('portfolio')">Portfolio Companies</button>
-            <button class="tab" onclick="switchTab('team')">Team Members</button>
-        </div>
-        
-        <!-- Portfolio Tab -->
-        <div id="portfolio-content" class="tab-content active">
-            <div style="margin-bottom: 20px;">
-                <button class="btn btn-primary" onclick="addNewItem('portfolio')">+ Add New Company</button>
-            </div>
-            <div id="portfolio-list" class="item-list">
-                <div class="loading">
-                    <div class="spinner"></div>
-                    <p>Loading portfolio data...</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Team Tab -->
-        <div id="team-content" class="tab-content">
-            <div style="margin-bottom: 20px;">
-                <button class="btn btn-primary" onclick="addNewItem('team')">+ Add New Member</button>
-            </div>
-            <div id="team-list" class="item-list">
-                <div class="loading">
-                    <div class="spinner"></div>
-                    <p>Loading team data...</p>
-                </div>
-            </div>
-        </div>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Content Management</div>
+            <a class="nav-item-custom active" data-section="about" onclick="switchSection('about')">
+                <i class="bi bi-info-circle"></i>
+                <span>About Us</span>
+            </a>
+            <a class="nav-item-custom" data-section="portfolio" onclick="switchSection('portfolio')">
+                <i class="bi bi-briefcase"></i>
+                <span>Portfolio Companies</span>
+                <span class="badge badge-custom nav-item-badge" id="portfolio-count">0</span>
+            </a>
+            <a class="nav-item-custom" data-section="team" onclick="switchSection('team')">
+                <i class="bi bi-people"></i>
+                <span>Team Members</span>
+                <span class="badge badge-custom nav-item-badge" id="team-count">0</span>
+            </a>
+            
+            <div class="nav-section-title mt-4">Coming Soon</div>
+            <a class="nav-item-custom disabled" style="opacity: 0.5; cursor: not-allowed;">
+                <i class="bi bi-newspaper"></i>
+                <span>News & Updates</span>
+                <span class="badge bg-secondary nav-item-badge">Soon</span>
+            </a>
+            <a class="nav-item-custom disabled" style="opacity: 0.5; cursor: not-allowed;">
+                <i class="bi bi-gear"></i>
+                <span>Settings</span>
+                <span class="badge bg-secondary nav-item-badge">Soon</span>
+            </a>
+        </nav>
     </div>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Alert Toast -->
+        <div class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1050; margin-top: 70px;">
+            <div id="alertToast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body" id="toastMessage"></div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div id="about-section" class="content-section">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-info-circle text-primary"></i> About Us
+                    </h1>
+                    <p class="page-subtitle">Manage the About Us section content.</p>
+                </div>
+                <button class="btn btn-outline-secondary" onclick="showVersionHistory('about')">
+                    <i class="bi bi-clock-history"></i> Version History
+                </button>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form id="aboutForm">
+                        <div class="mb-4">
+                            <label for="aboutTitle" class="form-label fw-bold">Section Title</label>
+                            <input type="text" class="form-control form-control-lg" id="aboutTitle" name="title" required>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="aboutDescription" class="form-label fw-bold">Description</label>
+                            <textarea class="form-control" id="aboutDescription" name="description" rows="8" required></textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-gradient">
+                                <i class="bi bi-save"></i> Save Draft
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Portfolio Section -->
+        <div id="portfolio-section" class="content-section" style="display: none;">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-briefcase text-primary"></i> Portfolio Companies
+                    </h1>
+                    <p class="page-subtitle">Manage your portfolio companies. Drag cards to reorder.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary" onclick="showVersionHistory('portfolio')">
+                        <i class="bi bi-clock-history"></i> Version History
+                    </button>
+                    <button class="btn btn-gradient btn-lg" onclick="addNewItem('portfolio')">
+                        <i class="bi bi-plus-circle"></i> Add Company
+                    </button>
+                </div>
+            </div>
+            
+            <div id="portfolio-list" class="item-grid">
+                <div class="loading-state">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3">Loading portfolio data...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Team Section -->
+        <div id="team-section" class="content-section" style="display: none;">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-people text-primary"></i> Team Members
+                    </h1>
+                    <p class="page-subtitle">Manage your team members. Drag cards to reorder.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-secondary" onclick="showVersionHistory('team')">
+                        <i class="bi bi-clock-history"></i> Version History
+                    </button>
+                    <button class="btn btn-gradient btn-lg" onclick="addNewItem('team')">
+                        <i class="bi bi-person-plus"></i> Add Member
+                    </button>
+                </div>
+            </div>
+            
+            <div id="team-list" class="item-grid">
+                <div class="loading-state">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3">Loading team data...</p>
+                </div>
+            </div>
+        </div>
+    </main>
     
     <!-- Edit Modal -->
-    <div id="editModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalTitle">Edit Item</h2>
-                <button class="btn-close" onclick="closeModal()">&times;</button>
-            </div>
-            <form id="editForm">
-                <div id="formFields"></div>
-                <div style="display: flex; gap: 10px; margin-top: 20px;">
-                    <button type="submit" class="btn btn-success">Save Changes</button>
-                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">
+                        <i class="bi bi-pencil-square"></i> Edit Item
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-            </form>
+                <form id="editForm">
+                    <div class="modal-body">
+                        <div id="formFields"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                        <button type="submit" class="btn btn-gradient">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
     
+    <!-- Image Picker Modal -->
+    <div class="modal fade" id="imagePickerModal" tabindex="-1" aria-labelledby="imagePickerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="imagePickerModalLabel">
+                        <i class="bi bi-image"></i> Replace Image
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Tabs -->
+                    <ul class="nav nav-tabs mb-4" id="imagePickerTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="browse-tab" data-bs-toggle="tab" data-bs-target="#browse-panel" type="button" role="tab">
+                                <i class="bi bi-folder2-open"></i> Browse Images
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload-panel" type="button" role="tab">
+                                <i class="bi bi-cloud-upload"></i> Upload New
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="imagePickerTabContent">
+                        <!-- Browse Tab -->
+                        <div class="tab-pane fade show active" id="browse-panel" role="tabpanel">
+                            <div class="mb-3">
+                                <input type="text" class="form-control" id="imageSearchInput" placeholder="Search images...">
+                            </div>
+                            <div id="imageGrid" class="image-grid">
+                                <div class="text-center p-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Upload Tab -->
+                        <div class="tab-pane fade" id="upload-panel" role="tabpanel">
+                            <div class="row">
+                                <!-- Left: Upload Area -->
+                                <div class="col-md-6">
+                                    <div class="upload-area" id="uploadArea">
+                                        <i class="bi bi-cloud-arrow-up fs-1 text-muted"></i>
+                                        <h5 class="mt-3">Drag & Drop Image Here</h5>
+                                        <p class="text-muted">or click to browse</p>
+                                        <p class="text-muted small">Supported: PNG, JPG, JPEG, GIF, SVG, WebP (Max 10MB)</p>
+                                        <input type="file" id="fileInput" class="d-none" accept="image/png,image/jpeg,image/jpg,image/gif,image/svg+xml,image/webp">
+                                    </div>
+                                    
+                                    <div id="uploadForm" class="mt-3" style="display: none;">
+                                        <div class="mb-3">
+                                            <label for="customFilename" class="form-label">
+                                                <i class="bi bi-file-earmark-text"></i> Filename (suggest name related to the item for maintenance)
+                                            </label>
+                                            <input type="text" class="form-control" id="customFilename" placeholder="Leave empty to use original name">
+                                            <small class="text-muted">Tip: Use descriptive names like "company-logo", "project-screenshot", etc.</small>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="imageSubfolder" class="form-label">
+                                                <i class="bi bi-folder"></i> Subfolder
+                                            </label>
+                                            <select class="form-select" id="imageSubfolder">
+                                                <option value="">Root (img/)</option>
+                                                <option value="portfolio">Portfolio (img/portfolio/)</option>
+                                                <option value="team">Team (img/team/)</option>
+                                                <option value="logo">Logo (img/logo/)</option>
+                                            </select>
+                                        </div>
+                                        <div class="alert alert-info">
+                                            <i class="bi bi-info-circle"></i> Will save to: 
+                                            <strong id="uploadPathPreview">img/</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Right: Preview -->
+                                <div class="col-md-6">
+                                    <div id="previewContainer" style="display: none;">
+                                        <div class="alert alert-info py-2 mb-2" id="cropperInfoAlert">
+                                            <small><i class="bi bi-info-circle"></i> <strong>Output:</strong> <span id="outputDimensions"></span> PNG with transparency</small>
+                                        </div>
+                                        
+                                        <!-- Croppie Container -->
+                                        <div class="croppie-container-wrapper" id="croppieContainer">
+                                        </div>
+                                        
+                                        <!-- Crop Controls -->
+                                        <div class="croppie-controls mt-2">
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="croppieRotate(-90)">
+                                                <i class="bi bi-arrow-counterclockwise"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="croppieRotate(90)">
+                                                <i class="bi bi-arrow-clockwise"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="croppieReset()">
+                                                <i class="bi bi-arrow-repeat"></i> Reset
+                                            </button>
+                                        </div>
+                                        
+                                        <!-- Crop Info -->
+                                        <div class="crop-info mt-2">
+                                            <div id="cropDimensions" class="text-center"></div>
+                                        </div>
+                                        
+                                        <div class="text-center mt-2">
+                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearUpload()">
+                                                <i class="bi bi-x-circle"></i> Clear & Upload Another
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="previewPlaceholder" class="text-center text-muted" style="padding: 8rem 2rem;">
+                                        <i class="bi bi-image fs-1 opacity-25"></i>
+                                        <p class="mt-3">Preview will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-gradient" id="confirmImageBtn" disabled>
+                        <i class="bi bi-check-circle"></i> <span id="confirmImageText">Select Image</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Version History Modal -->
+    <div class="modal fade" id="versionHistoryModal" tabindex="-1" aria-labelledby="versionHistoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="versionHistoryModalLabel">
+                        <i class="bi bi-clock-history"></i> Version History - <span id="versionHistorySection"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="versionHistoryLoading" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Loading version history...</p>
+                    </div>
+                    <div id="versionHistoryContent" style="display: none;">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Select a version below to restore it. The selected version will be loaded into your current draft for editing.
+                        </div>
+                        <div id="versionHistoryList"></div>
+                    </div>
+                    <div id="versionHistoryEmpty" style="display: none;" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                        <p class="mt-3">No backup versions found</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SortableJS for drag-and-drop -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <!-- Croppie for image cropping -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.js"></script>
+    
     <script>
-        let currentTab = 'portfolio';
+        let currentSection = 'about';
         let portfolioData = [];
         let teamData = [];
+        let aboutData = {};
         let editingIndex = -1;
+        let editModal, imagePickerModal;
+        let portfolioSortable, teamSortable;
+        let selectedImage = null;
+        let currentImageTarget = null;  // Store which image we're replacing
+        let uploadedFile = null;
+        let croppieInstance = null;  // Croppie instance
+        let maxZoomLevel = 1.0;  // Store max zoom to prevent upscaling
+        let minZoomLevel = 0.01;  // Store min zoom to limit downsample ratio
+        let initialZoomLevel = 0.9;  // Store initial zoom level
+        let portfolioHasChanges = false;
+        let teamHasChanges = false;
+        let aboutHasChanges = false;
+        let versionHistoryModal;
         
-        // Load data on page load
-        window.addEventListener('DOMContentLoaded', () => {
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            imagePickerModal = new bootstrap.Modal(document.getElementById('imagePickerModal'));
+            versionHistoryModal = new bootstrap.Modal(document.getElementById('versionHistoryModal'));
+            
+            // Add cleanup listener when image picker modal is hidden
+            document.getElementById('imagePickerModal').addEventListener('hidden.bs.modal', () => {
+                // Clean up on modal close
+                if (croppieInstance) {
+                    try {
+                        croppieInstance.destroy();
+                    } catch (e) {
+                        console.warn('Error destroying Croppie on modal close:', e);
+                    }
+                    croppieInstance = null;
+                }
+                uploadedFile = null;
+                selectedImage = null;
+                currentImageTarget = null;
+            });
+            
             loadPortfolioData();
             loadTeamData();
+            loadAboutData();
+            setupImagePicker();
+            
+            // Sidebar toggle for mobile
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            sidebarToggle?.addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+            });
         });
         
-        // Switch between tabs
-        function switchTab(tab) {
-            currentTab = tab;
+        // Switch between sections
+        function switchSection(section) {
+            currentSection = section;
             
-            // Update tab buttons
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            event.target.classList.add('active');
+            // Update nav items
+            document.querySelectorAll('.nav-item-custom').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.section === section) {
+                    item.classList.add('active');
+                }
+            });
             
-            // Update tab content
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.getElementById(`${tab}-content`).classList.add('active');
+            // Update content sections
+            document.querySelectorAll('.content-section').forEach(sec => {
+                sec.style.display = 'none';
+            });
+            document.getElementById(`${section}-section`).style.display = 'block';
         }
         
         // Load portfolio data
@@ -370,12 +966,16 @@
                 
                 if (result.success) {
                     portfolioData = result.data;
+                    portfolioHasChanges = result.has_pending_changes || false;
                     renderPortfolio();
+                    document.getElementById('portfolio-count').textContent = portfolioData.length;
+                    updatePublishButton();
+                    updatePageTitles();
                 } else {
-                    showAlert('Error loading portfolio data', 'error');
+                    showToast('Error loading portfolio data', 'danger');
                 }
             } catch (error) {
-                showAlert('Connection error loading portfolio', 'error');
+                showToast('Connection error loading portfolio', 'danger');
             }
         }
         
@@ -387,12 +987,151 @@
                 
                 if (result.success) {
                     teamData = result.data;
+                    teamHasChanges = result.has_pending_changes || false;
                     renderTeam();
+                    document.getElementById('team-count').textContent = teamData.length;
+                    updatePublishButton();
+                    updatePageTitles();
                 } else {
-                    showAlert('Error loading team data', 'error');
+                    showToast('Error loading team data', 'danger');
                 }
             } catch (error) {
-                showAlert('Connection error loading team', 'error');
+                showToast('Connection error loading team', 'danger');
+            }
+        }
+        
+        // Load about data
+        async function loadAboutData() {
+            try {
+                const response = await fetch('/api/about');
+                const result = await response.json();
+                
+                if (result.success) {
+                    aboutData = result.data;
+                    aboutHasChanges = result.has_pending_changes || false;
+                    renderAbout();
+                    updatePublishButton();
+                    updatePageTitles();
+                } else {
+                    showToast('Error loading about data', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error loading about', 'danger');
+            }
+        }
+        
+        // Update publish button visibility
+        async function updatePublishButton() {
+            try {
+                const response = await fetch('/api/pending-changes');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const publishBtn = document.getElementById('publishBtn');
+                    if (result.has_any_changes) {
+                        publishBtn.classList.remove('d-none');
+                        publishBtn.innerHTML = '<i class="bi bi-upload"></i> Publish Changes';
+                    } else {
+                        publishBtn.classList.add('d-none');
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking pending changes:', error);
+            }
+        }
+        
+        // Publish changes
+        async function publishChanges() {
+            if (!confirm('Are you sure you want to publish all draft changes? This will make them live on the website.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/pending-changes');
+                const pendingResult = await response.json();
+                
+                if (!pendingResult.success) {
+                    showToast('Error checking pending changes', 'danger');
+                    return;
+                }
+                
+                let publishedSections = [];
+                
+                // Publish portfolio if there are changes
+                if (pendingResult.portfolio) {
+                    const portfolioResponse = await fetch('/api/publish/portfolio', { method: 'POST' });
+                    const portfolioResult = await portfolioResponse.json();
+                    if (portfolioResult.success) {
+                        publishedSections.push('Portfolio');
+                    } else {
+                        showToast('Error publishing portfolio: ' + portfolioResult.error, 'danger');
+                        return;
+                    }
+                }
+                
+                // Publish team if there are changes
+                if (pendingResult.team) {
+                    const teamResponse = await fetch('/api/publish/team', { method: 'POST' });
+                    const teamResult = await teamResponse.json();
+                    if (teamResult.success) {
+                        publishedSections.push('Team');
+                    } else {
+                        showToast('Error publishing team: ' + teamResult.error, 'danger');
+                        return;
+                    }
+                }
+                
+                // Publish about if there are changes
+                if (pendingResult.about) {
+                    const aboutResponse = await fetch('/api/publish/about', { method: 'POST' });
+                    const aboutResult = await aboutResponse.json();
+                    if (aboutResult.success) {
+                        publishedSections.push('About');
+                    } else {
+                        showToast('Error publishing about: ' + aboutResult.error, 'danger');
+                        return;
+                    }
+                }
+                
+                if (publishedSections.length > 0) {
+                    showToast(`${publishedSections.join(' & ')} changes published successfully!`, 'success');
+                    // Reload data to reflect published state
+                    loadPortfolioData();
+                    loadTeamData();
+                    loadAboutData();
+                } else {
+                    showToast('No changes to publish', 'info');
+                }
+                
+            } catch (error) {
+                showToast('Error publishing changes: ' + error.message, 'danger');
+            }
+        }
+        
+        // Update page titles to show draft status
+        function updatePageTitles() {
+            // Update portfolio title
+            const portfolioTitle = document.querySelector('#portfolio-section .page-title');
+            if (portfolioTitle) {
+                const baseTitle = '<i class="bi bi-briefcase text-primary"></i> Portfolio Companies';
+                portfolioTitle.innerHTML = portfolioHasChanges ? 
+                    `${baseTitle} <span class="badge bg-warning text-dark ms-2">Draft</span> <button class="btn btn-sm btn-outline-danger ms-1" onclick="discardDraft('portfolio')" title="Reset to published version"><i class="bi bi-arrow-counterclockwise"></i></button>` : baseTitle;
+            }
+            
+            // Update team title
+            const teamTitle = document.querySelector('#team-section .page-title');
+            if (teamTitle) {
+                const baseTitle = '<i class="bi bi-people text-primary"></i> Team Members';
+                teamTitle.innerHTML = teamHasChanges ? 
+                    `${baseTitle} <span class="badge bg-warning text-dark ms-2">Draft</span> <button class="btn btn-sm btn-outline-danger ms-1" onclick="discardDraft('team')" title="Reset to published version"><i class="bi bi-arrow-counterclockwise"></i></button>` : baseTitle;
+            }
+            
+            // Update about title
+            const aboutTitle = document.querySelector('#about-section .page-title');
+            if (aboutTitle) {
+                const baseTitle = '<i class="bi bi-info-circle text-primary"></i> About Us';
+                aboutTitle.innerHTML = aboutHasChanges ? 
+                    `${baseTitle} <span class="badge bg-warning text-dark ms-2">Draft</span> <button class="btn btn-sm btn-outline-danger ms-1" onclick="discardDraft('about')" title="Reset to published version"><i class="bi bi-arrow-counterclockwise"></i></button>` : baseTitle;
             }
         }
         
@@ -401,22 +1140,66 @@
             const container = document.getElementById('portfolio-list');
             
             if (portfolioData.length === 0) {
-                container.innerHTML = '<p style="text-align:center;color:#999;">No portfolio companies yet.</p>';
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-briefcase"></i>
+                        <h4>No Portfolio Companies Yet</h4>
+                        <p>Click "Add Company" to create your first portfolio entry</p>
+                    </div>
+                `;
                 return;
             }
             
             container.innerHTML = portfolioData.map((item, index) => `
-                <div class="item-card">
-                    <h3>${item.title}</h3>
-                    <p><strong>Link:</strong> <a href="${item.link}" target="_blank">${item.link}</a></p>
-                    <p><strong>Image:</strong> ${item.image}</p>
-                    <p><strong>Description:</strong> ${item.description}</p>
-                    <div class="item-actions">
-                        <button class="btn btn-primary" onclick="editItem('portfolio', ${index})">Edit</button>
-                        <button class="btn btn-danger" onclick="deleteItem('portfolio', ${index})">Delete</button>
+                <div class="item-card ${item.hidden === '1' ? 'hidden' : ''}" data-index="${index}">
+                    <div class="item-card-image-wrapper" onclick="openImagePicker('portfolio', ${index})">
+                        <img src="/${item.image}" alt="${item.title}" class="item-card-image" onerror="this.src='https://via.placeholder.com/350x200?text=No+Image'">
+                        <div class="image-overlay">
+                            <button class="btn btn-light">
+                                <i class="bi bi-image"></i> Replace Image
+                            </button>
+                        </div>
+                    </div>
+                    <div class="item-card-body">
+                        <h3 class="item-card-title">${item.title}</h3>
+                        <a href="${item.link}" target="_blank" class="item-card-link">
+                            <i class="bi bi-link-45deg"></i> ${item.link}
+                        </a>
+                        <p class="item-card-description">${item.description}</p>
+                        <div class="item-card-actions">
+                            <button class="btn btn-outline-secondary btn-sm drag-handle-btn" style="cursor: move;">
+                                <i class="bi bi-grip-vertical"></i>
+                            </button>
+                            <button class="btn ${item.hidden === '1' ? 'btn-warning' : 'btn-success'} btn-sm flex-fill me-1" onclick="toggleHidden('portfolio', ${index})">
+                                <i class="bi ${item.hidden === '1' ? 'bi-eye-slash' : 'bi-eye'}"></i> ${item.hidden === '1' ? 'Hidden' : 'Visible'}
+                            </button>
+                            <button class="btn btn-primary btn-sm flex-fill" onclick="editItem('portfolio', ${index})">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteItem('portfolio', ${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             `).join('');
+            
+            // Initialize Sortable for drag-and-drop
+            if (portfolioSortable) {
+                portfolioSortable.destroy();
+            }
+            portfolioSortable = new Sortable(container, {
+                animation: 150,
+                handle: '.drag-handle-btn',
+                ghostClass: 'sortable-ghost',
+                dragClass: 'sortable-drag',
+                onEnd: function(evt) {
+                    // Reorder array based on new positions
+                    const item = portfolioData.splice(evt.oldIndex, 1)[0];
+                    portfolioData.splice(evt.newIndex, 0, item);
+                    savePortfolio();
+                }
+            });
         }
         
         // Render team list
@@ -424,143 +1207,190 @@
             const container = document.getElementById('team-list');
             
             if (teamData.length === 0) {
-                container.innerHTML = '<p style="text-align:center;color:#999;">No team members yet.</p>';
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-people"></i>
+                        <h4>No Team Members Yet</h4>
+                        <p>Click "Add Member" to create your first team entry</p>
+                    </div>
+                `;
                 return;
             }
             
             container.innerHTML = teamData.map((item, index) => `
-                <div class="item-card">
-                    <h3>${item.name}</h3>
-                    <p><strong>Title:</strong> ${item.title}</p>
-                    <p><strong>Link:</strong> <a href="${item.link}" target="_blank">${item.link}</a></p>
-                    <p><strong>Image:</strong> ${item.image}</p>
-                    <p><strong>Description:</strong> ${item.description}</p>
-                    <div class="item-actions">
-                        <button class="btn btn-primary" onclick="editItem('team', ${index})">Edit</button>
-                        <button class="btn btn-danger" onclick="deleteItem('team', ${index})">Delete</button>
+                <div class="item-card ${item.hidden === '1' ? 'hidden' : ''}" data-index="${index}">
+                    <div class="item-card-image-wrapper" onclick="openImagePicker('team', ${index})">
+                        <img src="/${item.image}" alt="${item.name}" class="item-card-image" onerror="this.src='https://via.placeholder.com/350x200?text=No+Photo'">
+                        <div class="image-overlay">
+                            <button class="btn btn-light">
+                                <i class="bi bi-image"></i> Replace Image
+                            </button>
+                        </div>
+                    </div>
+                    <div class="item-card-body">
+                        <h3 class="item-card-title">${item.name}</h3>
+                        <p class="item-card-subtitle">${item.title}</p>
+                        <a href="${item.link}" target="_blank" class="item-card-link">
+                            <i class="bi bi-linkedin"></i> View LinkedIn
+                        </a>
+                        <p class="item-card-description">${item.description}</p>
+                        <div class="item-card-actions">
+                            <button class="btn btn-outline-secondary btn-sm drag-handle-btn" style="cursor: move;">
+                                <i class="bi bi-grip-vertical"></i>
+                            </button>
+                            <button class="btn ${item.hidden === '1' ? 'btn-warning' : 'btn-success'} btn-sm flex-fill me-1" onclick="toggleHidden('team', ${index})">
+                                <i class="bi ${item.hidden === '1' ? 'bi-eye-slash' : 'bi-eye'}"></i> ${item.hidden === '1' ? 'Hidden' : 'Visible'}
+                            </button>
+                            <button class="btn btn-primary btn-sm flex-fill" onclick="editItem('team', ${index})">
+                                <i class="bi bi-pencil"></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteItem('team', ${index})">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             `).join('');
+            
+            // Initialize Sortable for drag-and-drop
+            if (teamSortable) {
+                teamSortable.destroy();
+            }
+            teamSortable = new Sortable(container, {
+                animation: 150,
+                handle: '.drag-handle-btn',
+                ghostClass: 'sortable-ghost',
+                dragClass: 'sortable-drag',
+                onEnd: function(evt) {
+                    // Reorder array based on new positions
+                    const item = teamData.splice(evt.oldIndex, 1)[0];
+                    teamData.splice(evt.newIndex, 0, item);
+                    saveTeam();
+                }
+            });
+        }
+        
+        // Render about section
+        function renderAbout() {
+            document.getElementById('aboutTitle').value = aboutData.title || '';
+            document.getElementById('aboutDescription').value = aboutData.description || '';
         }
         
         // Add new item
         function addNewItem(type) {
             editingIndex = -1;
-            const modal = document.getElementById('editModal');
-            const title = document.getElementById('modalTitle');
+            const modalTitle = document.getElementById('editModalLabel');
             const formFields = document.getElementById('formFields');
             
             if (type === 'portfolio') {
-                title.textContent = 'Add New Company';
+                modalTitle.innerHTML = '<i class="bi bi-plus-circle"></i> Add New Company';
                 formFields.innerHTML = `
-                    <div class="form-group">
-                        <label>Company Name *</label>
-                        <input type="text" name="title" required>
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" class="form-control" name="title" required placeholder="e.g., Lightelligence">
                     </div>
-                    <div class="form-group">
-                        <label>Website URL *</label>
-                        <input type="url" name="link" required>
+                    <div class="mb-3">
+                        <label class="form-label">Website URL *</label>
+                        <input type="url" class="form-control" name="link" required placeholder="https://example.com">
                     </div>
-                    <div class="form-group">
-                        <label>Image Path *</label>
-                        <input type="text" name="image" required>
-                        <small style="color:#999;">e.g., img/portfolio/company.png</small>
+                    <div class="mb-3">
+                        <label class="form-label">Image Path</label>
+                        <input type="text" class="form-control" name="image" value="img/portfolio/kula.png" readonly style="background-color: #e9ecef;">
+                        <div class="form-text text-info">
+                            <i class="bi bi-info-circle"></i> A placeholder image will be used. You'll need to replace it with the actual company logo after creating this entry.
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Description *</label>
-                        <textarea name="description" required></textarea>
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control" name="description" rows="5" required placeholder="Describe the company and what they do..."></textarea>
                     </div>
                 `;
             } else {
-                title.textContent = 'Add New Team Member';
+                modalTitle.innerHTML = '<i class="bi bi-person-plus"></i> Add New Team Member';
                 formFields.innerHTML = `
-                    <div class="form-group">
-                        <label>Full Name *</label>
-                        <input type="text" name="name" required>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" name="name" required placeholder="e.g., John Doe">
                     </div>
-                    <div class="form-group">
-                        <label>Job Title *</label>
-                        <input type="text" name="title" required>
+                    <div class="mb-3">
+                        <label class="form-label">Job Title *</label>
+                        <input type="text" class="form-control" name="title" required placeholder="e.g., General Partner">
                     </div>
-                    <div class="form-group">
-                        <label>LinkedIn URL *</label>
-                        <input type="url" name="link" required>
+                    <div class="mb-3">
+                        <label class="form-label">LinkedIn URL *</label>
+                        <input type="url" class="form-control" name="link" required placeholder="https://linkedin.com/in/username">
                     </div>
-                    <div class="form-group">
-                        <label>Image Path *</label>
-                        <input type="text" name="image" required>
-                        <small style="color:#999;">e.g., img/team/person.png</small>
+                    <div class="mb-3">
+                        <label class="form-label">Photo Path</label>
+                        <input type="text" class="form-control" name="image" value="img/team/sky.png" readonly style="background-color: #e9ecef;">
+                        <div class="form-text text-info">
+                            <i class="bi bi-info-circle"></i> A placeholder image will be used. You'll need to replace it with the actual photo after creating this entry.
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Bio / Description *</label>
-                        <textarea name="description" required></textarea>
+                    <div class="mb-3">
+                        <label class="form-label">Bio / Description *</label>
+                        <textarea class="form-control" name="description" rows="5" required placeholder="Team member bio and background..."></textarea>
                     </div>
                 `;
             }
             
-            modal.classList.add('active');
+            editModal.show();
         }
         
         // Edit item
         function editItem(type, index) {
             editingIndex = index;
             const data = type === 'portfolio' ? portfolioData[index] : teamData[index];
-            const modal = document.getElementById('editModal');
-            const title = document.getElementById('modalTitle');
+            const modalTitle = document.getElementById('editModalLabel');
             const formFields = document.getElementById('formFields');
             
             if (type === 'portfolio') {
-                title.textContent = 'Edit Company';
+                modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> Edit Company';
                 formFields.innerHTML = `
-                    <div class="form-group">
-                        <label>Company Name *</label>
-                        <input type="text" name="title" value="${data.title}" required>
+                    <div class="mb-3">
+                        <label class="form-label">Company Name *</label>
+                        <input type="text" class="form-control" name="title" value="${escapeHtml(data.title)}" required>
                     </div>
-                    <div class="form-group">
-                        <label>Website URL *</label>
-                        <input type="url" name="link" value="${data.link}" required>
+                    <div class="mb-3">
+                        <label class="form-label">Website URL *</label>
+                        <input type="url" class="form-control" name="link" value="${escapeHtml(data.link)}" required>
                     </div>
-                    <div class="form-group">
-                        <label>Image Path *</label>
-                        <input type="text" name="image" value="${data.image}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Description *</label>
-                        <textarea name="description" required>${data.description}</textarea>
+                    <div class="mb-3">
+                        <label class="form-label">Description *</label>
+                        <textarea class="form-control" name="description" rows="5" required>${escapeHtml(data.description)}</textarea>
                     </div>
                 `;
             } else {
-                title.textContent = 'Edit Team Member';
+                modalTitle.innerHTML = '<i class="bi bi-pencil-square"></i> Edit Team Member';
                 formFields.innerHTML = `
-                    <div class="form-group">
-                        <label>Full Name *</label>
-                        <input type="text" name="name" value="${data.name}" required>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" name="name" value="${escapeHtml(data.name)}" required>
                     </div>
-                    <div class="form-group">
-                        <label>Job Title *</label>
-                        <input type="text" name="title" value="${data.title}" required>
+                    <div class="mb-3">
+                        <label class="form-label">Job Title *</label>
+                        <input type="text" class="form-control" name="title" value="${escapeHtml(data.title)}" required>
                     </div>
-                    <div class="form-group">
-                        <label>LinkedIn URL *</label>
-                        <input type="url" name="link" value="${data.link}" required>
+                    <div class="mb-3">
+                        <label class="form-label">LinkedIn URL *</label>
+                        <input type="url" class="form-control" name="link" value="${escapeHtml(data.link)}" required>
                     </div>
-                    <div class="form-group">
-                        <label>Image Path *</label>
-                        <input type="text" name="image" value="${data.image}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Bio / Description *</label>
-                        <textarea name="description" required>${data.description}</textarea>
+                    <div class="mb-3">
+                        <label class="form-label">Bio / Description *</label>
+                        <textarea class="form-control" name="description" rows="5" required>${escapeHtml(data.description)}</textarea>
                     </div>
                 `;
             }
             
-            modal.classList.add('active');
+            editModal.show();
         }
         
         // Delete item
         async function deleteItem(type, index) {
-            if (!confirm('Are you sure you want to delete this item?')) {
+            const item = type === 'portfolio' ? portfolioData[index] : teamData[index];
+            const name = type === 'portfolio' ? item.title : item.name;
+            
+            if (!confirm(`Are you sure you want to delete "${name}"?`)) {
                 return;
             }
             
@@ -569,6 +1399,23 @@
                 await savePortfolio();
             } else {
                 teamData.splice(index, 1);
+                await saveTeam();
+            }
+        }
+        
+        // Toggle hidden state
+        async function toggleHidden(type, index) {
+            const data = type === 'portfolio' ? portfolioData : teamData;
+            const item = data[index];
+            
+            // Toggle hidden state (default to "0" if not set)
+            const currentHidden = item.hidden || "0";
+            item.hidden = currentHidden === "1" ? "0" : "1";
+            
+            // Save changes
+            if (type === 'portfolio') {
+                await savePortfolio();
+            } else {
                 await saveTeam();
             }
         }
@@ -587,13 +1434,15 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    showAlert('Portfolio updated successfully!', 'success');
+                    showToast('Portfolio draft updated successfully!', 'success');
                     renderPortfolio();
+                    document.getElementById('portfolio-count').textContent = portfolioData.length;
+                    updatePublishButton();
                 } else {
-                    showAlert('Error saving portfolio: ' + result.error, 'error');
+                    showToast('Error saving portfolio: ' + result.error, 'danger');
                 }
             } catch (error) {
-                showAlert('Connection error saving portfolio', 'error');
+                showToast('Connection error saving portfolio', 'danger');
             }
         }
         
@@ -611,13 +1460,91 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    showAlert('Team updated successfully!', 'success');
+                    showToast('Team draft updated successfully!', 'success');
                     renderTeam();
+                    document.getElementById('team-count').textContent = teamData.length;
+                    updatePublishButton();
                 } else {
-                    showAlert('Error saving team: ' + result.error, 'error');
+                    showToast('Error saving team: ' + result.error, 'danger');
                 }
             } catch (error) {
-                showAlert('Connection error saving team', 'error');
+                showToast('Connection error saving team', 'danger');
+            }
+        }
+        
+        // Save about
+        async function saveAbout() {
+            try {
+                const response = await fetch('/api/about', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(aboutData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('About draft updated successfully!', 'success');
+                    aboutHasChanges = true;
+                    renderAbout();
+                    updatePublishButton();
+                } else {
+                    showToast('Error saving about: ' + result.error, 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error saving about', 'danger');
+            }
+        }
+        
+        // Publish about changes
+        async function publishAbout() {
+            if (!confirm('Are you sure you want to publish the About Us changes? This will make them live on the website.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/publish/about', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('About changes published successfully!', 'success');
+                    loadAboutData();
+                } else {
+                    showToast('Error publishing about: ' + result.error, 'danger');
+                }
+            } catch (error) {
+                showToast('Error publishing about: ' + error.message, 'danger');
+            }
+        }
+        
+        // Discard draft changes
+        async function discardDraft(section) {
+            if (!confirm(`Are you sure you want to discard all draft changes for ${section}? This will reset to the published version and cannot be undone.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/discard/${section}`, { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`${section.charAt(0).toUpperCase() + section.slice(1)} draft discarded successfully!`, 'success');
+                    
+                    // Reload the data for the specific section
+                    if (section === 'portfolio') {
+                        loadPortfolioData();
+                    } else if (section === 'team') {
+                        loadTeamData();
+                    } else if (section === 'about') {
+                        loadAboutData();
+                    }
+                } else {
+                    showToast('Error discarding draft: ' + result.error, 'danger');
+                }
+            } catch (error) {
+                showToast('Error discarding draft: ' + error.message, 'danger');
             }
         }
         
@@ -628,40 +1555,71 @@
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData);
             
-            if (currentTab === 'portfolio') {
+            if (currentSection === 'portfolio') {
                 if (editingIndex === -1) {
+                    // Set default placeholder image for new portfolio entries
+                    if (!data.image || data.image.trim() === '') {
+                        data.image = 'img/portfolio/kula.png';
+                    }
                     portfolioData.push(data);
                 } else {
+                    // Preserve the image and hidden fields when editing
+                    data.image = portfolioData[editingIndex].image;
+                    data.hidden = portfolioData[editingIndex].hidden;
                     portfolioData[editingIndex] = data;
                 }
                 await savePortfolio();
             } else {
                 if (editingIndex === -1) {
+                    // Set default placeholder image for new team entries
+                    if (!data.image || data.image.trim() === '') {
+                        data.image = 'img/team/sky.png';
+                    }
                     teamData.push(data);
                 } else {
+                    // Preserve the image and hidden fields when editing
+                    data.image = teamData[editingIndex].image;
+                    data.hidden = teamData[editingIndex].hidden;
                     teamData[editingIndex] = data;
                 }
                 await saveTeam();
             }
             
-            closeModal();
+            editModal.hide();
         });
         
-        // Close modal
-        function closeModal() {
-            document.getElementById('editModal').classList.remove('active');
+        // Handle about form submission
+        document.getElementById('aboutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            aboutData.title = data.title;
+            aboutData.description = data.description;
+            
+            await saveAbout();
+        });
+        
+        // Show toast notification
+        function showToast(message, type) {
+            const toastEl = document.getElementById('alertToast');
+            const toastBody = document.getElementById('toastMessage');
+            
+            toastEl.className = `toast align-items-center text-white bg-${type} border-0`;
+            toastBody.textContent = message;
+            
+            const toast = new bootstrap.Toast(toastEl, {
+                delay: 2000  // Auto-hide after 2 seconds (default is 5000ms)
+            });
+            toast.show();
         }
         
-        // Show alert
-        function showAlert(message, type) {
-            const alert = document.getElementById('alert');
-            alert.textContent = message;
-            alert.className = `alert alert-${type}`;
-            alert.style.display = 'block';
-            
-            setTimeout(() => {
-                alert.style.display = 'none';
-            }, 5000);
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
         
         // Logout
@@ -673,6 +1631,880 @@
                 window.location.href = '/login';
             }
         }
+        
+        // ==================== VERSION HISTORY FUNCTIONALITY ====================
+        
+        async function showVersionHistory(section) {
+            const sectionNames = {
+                'portfolio': 'Portfolio Companies',
+                'team': 'Team Members',
+                'about': 'About Us'
+            };
+            
+            document.getElementById('versionHistorySection').textContent = sectionNames[section];
+            document.getElementById('versionHistoryLoading').style.display = 'block';
+            document.getElementById('versionHistoryContent').style.display = 'none';
+            document.getElementById('versionHistoryEmpty').style.display = 'none';
+            
+            versionHistoryModal.show();
+            
+            try {
+                const response = await fetch(`/api/backups/${section}`);
+                if (!response.ok) throw new Error('Failed to load backups');
+                
+                const backups = await response.json();
+                
+                document.getElementById('versionHistoryLoading').style.display = 'none';
+                
+                if (backups.length === 0) {
+                    document.getElementById('versionHistoryEmpty').style.display = 'block';
+                } else {
+                    document.getElementById('versionHistoryContent').style.display = 'block';
+                    renderVersionHistory(section, backups);
+                }
+            } catch (error) {
+                console.error('Error loading version history:', error);
+                document.getElementById('versionHistoryLoading').style.display = 'none';
+                document.getElementById('versionHistoryEmpty').style.display = 'block';
+                showToast('Failed to load version history', 'danger');
+            }
+        }
+        
+        function renderVersionHistory(section, backups) {
+            const container = document.getElementById('versionHistoryList');
+            
+            container.innerHTML = backups.map((backup, index) => {
+                const date = new Date(backup.timestamp);
+                const formattedDate = date.toLocaleString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                return `
+                    <div class="card mb-3 border">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="card-title mb-1">
+                                        <i class="bi bi-archive"></i> ${backup.filename}
+                                    </h6>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-clock"></i> ${formattedDate}
+                                    </p>
+                                    ${backup.size ? `<p class="text-muted small mb-0"><i class="bi bi-file-earmark"></i> ${formatFileSize(backup.size)}</p>` : ''}
+                                </div>
+                                <button class="btn btn-outline-primary btn-sm" onclick="restoreVersion('${section}', '${escapeHtml(backup.filename)}')">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+        
+        async function restoreVersion(section, filename) {
+            if (!confirm(`Are you sure you want to restore this version? Your current draft will be replaced.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/restore/${section}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename: filename })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to restore version');
+                }
+                
+                const result = await response.json();
+                showToast(result.message || 'Version restored successfully', 'success');
+                
+                // Close modal and reload data
+                versionHistoryModal.hide();
+                
+                // Reload the appropriate section
+                if (section === 'portfolio') {
+                    await loadPortfolioData();
+                } else if (section === 'team') {
+                    await loadTeamData();
+                } else if (section === 'about') {
+                    await loadAboutData();
+                }
+                
+            } catch (error) {
+                console.error('Error restoring version:', error);
+                showToast(error.message || 'Failed to restore version', 'danger');
+            }
+        }
+        
+        // ==================== IMAGE PICKER FUNCTIONALITY ====================
+        
+        function openImagePicker(section, index) {
+            currentImageTarget = { section, index };
+            selectedImage = null;
+            uploadedFile = null;
+            
+            // Reset modal state
+            document.getElementById('confirmImageBtn').disabled = true;
+            document.getElementById('confirmImageText').textContent = 'Select Image';
+            clearUpload();
+            
+            // Switch to browse tab and load images
+            const browseTab = new bootstrap.Tab(document.getElementById('browse-tab'));
+            browseTab.show();
+            loadImageList();
+            
+            imagePickerModal.show();
+        }
+        
+        function clearUpload() {
+            // Reset upload form
+            uploadedFile = null;
+            document.getElementById('uploadForm').style.display = 'none';
+            document.getElementById('customFilename').value = '';
+            document.getElementById('fileInput').value = '';
+            
+            // Hide preview, show placeholder
+            document.getElementById('previewContainer').style.display = 'none';
+            document.getElementById('previewPlaceholder').style.display = 'block';
+            
+            // Destroy croppie instance if exists
+            if (croppieInstance) {
+                try {
+                    croppieInstance.destroy();
+                } catch (e) {
+                    console.warn('Error destroying Croppie instance:', e);
+                }
+                croppieInstance = null;
+            }
+            
+            // Completely remove and recreate the container
+            const oldContainer = document.getElementById('croppieContainer');
+            if (oldContainer && oldContainer.parentElement) {
+                const wrapper = oldContainer.parentElement;
+                const newContainer = document.createElement('div');
+                newContainer.id = 'croppieContainer';
+                // DON'T copy className - Croppie adds 'croppie-container' which causes re-init errors
+                wrapper.replaceChild(newContainer, oldContainer);
+            }
+            
+            // Disable confirm button
+            if (!selectedImage) {
+                document.getElementById('confirmImageBtn').disabled = true;
+                document.getElementById('confirmImageText').textContent = 'Select Image';
+            }
+        }
+        
+        // Croppie control functions
+        function croppieRotate(degree) {
+            if (croppieInstance) {
+                croppieInstance.rotate(degree);
+                updateCropDimensions();
+            }
+        }
+        
+        function croppieReset() {
+            if (croppieInstance && uploadedFile) {
+                // Re-bind the image to reset - use proper Promise handling
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    croppieInstance.bind({ 
+                        url: e.target.result,
+                        zoom: initialZoomLevel  // Reapply initial zoom
+                    })
+                        .then(function() {
+                            console.log('Croppie reset complete');
+                            
+                            // Reapply zoom constraints after reset
+                            const croppieContainer = document.getElementById('croppieContainer');
+                            const zoomer = croppieContainer?.querySelector('.cr-slider');
+                            if (zoomer) {
+                                zoomer.setAttribute('max', maxZoomLevel);
+                                zoomer.setAttribute('aria-valuemax', maxZoomLevel);
+                                zoomer.setAttribute('min', minZoomLevel);
+                                zoomer.setAttribute('aria-valuemin', minZoomLevel);
+                                console.log(`Zoom constraints reapplied: ${minZoomLevel} to ${maxZoomLevel}`);
+                            }
+                            
+                            updateCropDimensions();
+                        })
+                        .catch(function(err) {
+                            console.error('Error resetting Croppie:', err);
+                        });
+                };
+                reader.readAsDataURL(uploadedFile);
+            }
+        }
+        
+        function updateCropDimensions() {
+            if (!croppieInstance) return;
+            
+            const section = currentImageTarget?.section || 'portfolio';
+            const targetWidth = 1280;
+            const targetHeight = section === 'team' ? 1280 : 960;
+            
+            const cropDimensions = document.getElementById('cropDimensions');
+            
+            try {
+                // Get the points data from Croppie (NOT a promise - returns directly)
+                const pts = croppieInstance.get();
+                const cropWidth = Math.floor(pts.points[2] - pts.points[0]);
+                const cropHeight = Math.floor(pts.points[3] - pts.points[1]);
+                
+                // Determine if we'll downscale or center with padding
+                let operation = `downsampled from ${cropWidth}×${cropHeight}px`;
+                let info = '';
+                
+                if (cropWidth < targetWidth || cropHeight < targetHeight) {
+                    operation = '<span class="text-warning">centered with transparency (no upscaling)</span>';
+                    info = '<span class="text-danger">⚠ Image smaller than output size</span>';
+                } else {
+                    const ratio = (cropWidth / targetWidth).toFixed(2);
+                    info = `Downsample ratio: ${ratio}:1`;
+                }
+                
+                cropDimensions.innerHTML = `
+                    <strong>Output:</strong> ${targetWidth} × ${targetHeight}px PNG<br>
+                    <small class="text-muted">Source selection: ${cropWidth} × ${cropHeight}px → ${operation}</small><br>
+                    <small class="text-muted">${info}</small>
+                `;
+            } catch (err) {
+                console.error('Error getting crop dimensions:', err);
+            }
+        }
+        
+        async function loadImageList() {
+            const imageGrid = document.getElementById('imageGrid');
+            imageGrid.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary"></div></div>';
+            
+            try {
+                const response = await fetch('/api/images/list');
+                const data = await response.json();
+                
+                if (data.success) {
+                    if (data.images.length === 0) {
+                        imageGrid.innerHTML = `
+                            <div class="col-span-full text-center p-5 text-muted">
+                                <i class="bi bi-images fs-1"></i>
+                                <p class="mt-3">No images found. Upload some images first!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    imageGrid.innerHTML = data.images.map(img => `
+                        <div class="image-grid-item" data-path="${img.path}" onclick="selectImage('${img.path}')">
+                            <img src="/${img.path}" alt="${img.name}" loading="lazy">
+                            <div class="image-grid-item-info">
+                                <div class="fw-bold">${img.name}</div>
+                                <div class="text-truncate">${img.folder}</div>
+                                <div>${img.size} KB</div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // Setup search
+                    setupImageSearch(data.images);
+                } else {
+                    imageGrid.innerHTML = `<div class="alert alert-danger">Error loading images: ${data.error}</div>`;
+                }
+            } catch (error) {
+                imageGrid.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+            }
+        }
+        
+        function setupImageSearch(images) {
+            const searchInput = document.getElementById('imageSearchInput');
+            searchInput.oninput = (e) => {
+                const query = e.target.value.toLowerCase();
+                document.querySelectorAll('.image-grid-item').forEach(item => {
+                    const path = item.dataset.path.toLowerCase();
+                    item.style.display = path.includes(query) ? 'block' : 'none';
+                });
+            };
+        }
+        
+        function selectImage(imagePath) {
+            selectedImage = imagePath;
+            uploadedFile = null;
+            
+            // Update UI
+            document.querySelectorAll('.image-grid-item').forEach(item => {
+                item.classList.toggle('selected', item.dataset.path === imagePath);
+            });
+            
+            document.getElementById('confirmImageBtn').disabled = false;
+            document.getElementById('confirmImageText').textContent = 'Use Selected Image';
+        }
+        
+        function setupImagePicker() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const uploadPreview = document.getElementById('uploadPreview');
+            const uploadForm = document.getElementById('uploadForm');
+            const customFilename = document.getElementById('customFilename');
+            const imageSubfolder = document.getElementById('imageSubfolder');
+            const uploadPathPreview = document.getElementById('uploadPathPreview');
+            const confirmBtn = document.getElementById('confirmImageBtn');
+            
+            // Click to browse
+            uploadArea.onclick = () => fileInput.click();
+            
+            // Drag and drop
+            uploadArea.ondragover = (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            };
+            
+            uploadArea.ondragleave = () => {
+                uploadArea.classList.remove('dragover');
+            };
+            
+            uploadArea.ondrop = (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const file = e.dataTransfer.files[0];
+                if (file) handleFileSelect(file);
+            };
+            
+            // File input change
+            fileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) handleFileSelect(file);
+            };
+            
+            // Filename change - check for duplicates
+            customFilename.oninput = debounce(async () => {
+                const filename = customFilename.value.trim();
+                if (filename) {
+                    const subfolder = imageSubfolder.value;
+                    try {
+                        const response = await fetch('/api/images/check', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ filename, subfolder })
+                        });
+                        const data = await response.json();
+                        document.getElementById('filenameWarning').classList.toggle('show', data.exists);
+                    } catch (error) {
+                        console.error('Error checking filename:', error);
+                    }
+                }
+            }, 500);
+            
+            // Subfolder change - update path preview and confirm with user
+            imageSubfolder.onchange = () => {
+                const subfolder = imageSubfolder.value;
+                const filename = customFilename.value || (uploadedFile ? uploadedFile.name : 'filename');
+                uploadPathPreview.textContent = subfolder ? `img/${subfolder}/${filename}` : `img/${filename}`;
+                
+                // Confirm if user manually changed subfolder to something different than expected
+                if (uploadedFile && currentImageTarget) {
+                    const section = currentImageTarget.section;
+                    const expectedSubfolder = section === 'portfolio' ? 'portfolio' : section === 'team' ? 'team' : '';
+                    
+                    if (subfolder !== expectedSubfolder) {
+                        const subfolderName = subfolder || 'root';
+                        const confirmed = confirm(`You're uploading a ${section} image to the ${subfolderName} folder. Continue?`);
+                        if (!confirmed) {
+                            // Revert to expected subfolder
+                            imageSubfolder.value = expectedSubfolder;
+                            uploadPathPreview.textContent = expectedSubfolder ? `img/${expectedSubfolder}/${filename}` : `img/${filename}`;
+                        }
+                    }
+                }
+            };
+            
+            // Confirm button
+            confirmBtn.onclick = async () => {
+                if (selectedImage) {
+                    // Use selected existing image
+                    await updateItemImage(selectedImage);
+                } else if (uploadedFile) {
+                    // Upload new image first
+                    await uploadNewImage();
+                }
+            };
+        }
+        
+        function handleFileSelect(file) {
+            // Validate file type
+            const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/svg+xml', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('Invalid file type. Please select an image file (PNG, JPG, GIF, SVG, WebP)');
+                return;
+            }
+            
+            // Validate file size (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File too large. Maximum size is 10MB.');
+                return;
+            }
+            
+            // Clear previous upload (only one at a time)
+            uploadedFile = file;
+            selectedImage = null;
+            
+            // Determine aspect ratio based on section
+            const section = currentImageTarget?.section || 'portfolio';
+            const targetWidth = 1280;
+            const targetHeight = section === 'team' ? 1280 : 960;
+            
+            // Destroy existing cropper if any
+            if (croppieInstance) {
+                try {
+                    croppieInstance.destroy();
+                } catch (e) {
+                    console.warn('Error destroying Croppie instance:', e);
+                }
+                croppieInstance = null;
+            }
+            
+            // Completely remove and recreate the container to ensure clean slate
+            const oldContainer = document.getElementById('croppieContainer');
+            if (oldContainer && oldContainer.parentElement) {
+                const wrapper = oldContainer.parentElement;
+                const newContainer = document.createElement('div');
+                newContainer.id = 'croppieContainer';
+                // DON'T copy className - that's where croppie-container class lives!
+                wrapper.replaceChild(newContainer, oldContainer);
+            }
+            
+            // Reset the alert to default state
+            const infoAlert = document.getElementById('cropperInfoAlert');
+            if (infoAlert) {
+                infoAlert.className = 'alert alert-info py-2 mb-2';
+            }
+            
+            // Show preview in right panel and initialize croppie
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                // Show preview container, hide placeholder
+                const previewContainer = document.getElementById('previewContainer');
+                const previewPlaceholder = document.getElementById('previewPlaceholder');
+                if (previewContainer) previewContainer.style.display = 'block';
+                if (previewPlaceholder) previewPlaceholder.style.display = 'none';
+                
+                // Update output dimensions display
+                const outputDimensions = document.getElementById('outputDimensions');
+                if (outputDimensions) {
+                    outputDimensions.textContent = `${targetWidth} × ${targetHeight}px`;
+                }
+                
+                // Get fresh reference to the newly created container
+                const croppieContainer = document.getElementById('croppieContainer');
+                if (!croppieContainer) {
+                    console.error('Croppie container not found');
+                    return;
+                }
+                
+                // First, load the image to check its dimensions
+                const img = new Image();
+                img.onload = function() {
+                    // Calculate proper initial zoom to prevent upscaling
+                    const viewportWidth = 350;
+                    const viewportHeight = section === 'team' ? 350 : 262.5;
+                    
+                    // Calculate what zoom would be needed to fill the viewport
+                    const zoomToFillWidth = viewportWidth / img.width;
+                    const zoomToFillHeight = viewportHeight / img.height;
+                    const zoomToFill = Math.max(zoomToFillWidth, zoomToFillHeight);
+                    
+                    // Calculate max zoom to prevent upscaling:
+                    // The crop area in source image = viewport dimensions / zoom
+                    // To prevent upscaling, crop area must be >= output dimensions
+                    // Therefore: viewport / zoom >= targetDimension
+                    // Solving for zoom: zoom <= viewport / targetDimension
+                    const maxZoomFromWidth = viewportWidth / targetWidth;
+                    const maxZoomFromHeight = viewportHeight / targetHeight;
+                    
+                    // Use the smaller of the two to ensure both dimensions meet requirements
+                    const maxZoomFor1to1 = Math.min(maxZoomFromWidth, maxZoomFromHeight);
+                    
+                    // Calculate min zoom to limit downsample ratio to 10:1
+                    // At min zoom: viewport / minZoom = 10 * targetDimension
+                    // Therefore: minZoom = viewport / (10 * targetDimension)
+                    const minZoomFromWidth = viewportWidth / (10 * targetWidth);
+                    const minZoomFromHeight = viewportHeight / (10 * targetHeight);
+                    const minZoom = Math.min(minZoomFromWidth, minZoomFromHeight);
+                    
+                    // Determine the appropriate max zoom
+                    let maxZoom;
+                    if (img.width < targetWidth || img.height < targetHeight) {
+                        // Image too small - limit to prevent upscaling
+                        // Can't zoom beyond 100% of image size
+                        maxZoom = Math.min(1.0, zoomToFill);
+                    } else {
+                        // Image large enough - allow zooming until crop = output (1:1 mapping)
+                        // But never exceed 100% of original image size
+                        maxZoom = Math.min(1.0, maxZoomFor1to1);
+                    }
+                    
+                    const initialZoom = Math.min(0.9 * maxZoom, maxZoom); // Start at 90% of max
+                    
+                    // Store zoom levels globally for reset functionality
+                    maxZoomLevel = maxZoom;
+                    minZoomLevel = minZoom;
+                    initialZoomLevel = initialZoom;
+                    
+                    console.log(`Image: ${img.width}x${img.height}, Target: ${targetWidth}x${targetHeight}`);
+                    console.log(`Viewport: ${viewportWidth}x${viewportHeight}`);
+                    console.log(`Zoom range - Min: ${minZoom.toFixed(3)} (20:1), Max: ${maxZoom.toFixed(3)}, Initial: ${initialZoom.toFixed(3)}`);
+                    
+                    // Initialize Croppie with correct viewport aspect ratio
+                    croppieInstance = new Croppie(croppieContainer, {
+                        viewport: { 
+                            width: viewportWidth, 
+                            height: viewportHeight,
+                            type: 'square'
+                        },
+                        boundary: { width: 400, height: 400 },
+                        enableExif: true,
+                        enableOrientation: true,
+                        enableZoom: true,
+                        enableResize: false,
+                        mouseWheelZoom: true,
+                        showZoomer: true,
+                        enforceBoundary: false  // Allow image to be smaller than viewport
+                    });
+                    
+                    // Bind the image with zoom constraints - use proper Promise handling
+                    croppieInstance.bind({ 
+                        url: e.target.result,
+                        zoom: initialZoom  // Set initial zoom
+                    })
+                        .then(function() {
+                            console.log('Croppie bind complete');
+                            
+                            // Set zoom range constraints
+                            const zoomer = croppieContainer.querySelector('.cr-slider');
+                            if (zoomer) {
+                                // Set max to prevent upscaling
+                                zoomer.setAttribute('max', maxZoom);
+                                zoomer.setAttribute('aria-valuemax', maxZoom);
+                                
+                                // Set min to limit downsample ratio to 20:1
+                                zoomer.setAttribute('min', minZoom);
+                                zoomer.setAttribute('aria-valuemin', minZoom);
+                                
+                                console.log(`Zoom slider range set: ${minZoom.toFixed(3)} to ${maxZoom.toFixed(3)}`);
+                                
+                                // If already at max, disable further zooming in
+                                if (maxZoom <= 1.0) {
+                                    console.log('Max zoom limited to prevent upscaling');
+                                }
+                            }
+                            
+                            // Check image size and warn if too small
+                            if (img.width < targetWidth || img.height < targetHeight) {
+                                const infoAlert = document.getElementById('cropperInfoAlert');
+                                if (infoAlert) {
+                                    infoAlert.className = 'alert alert-warning py-2 mb-2';
+                                    infoAlert.innerHTML = `
+                                        <small>
+                                            <i class="bi bi-exclamation-triangle"></i> 
+                                            <strong>Warning:</strong> Image is smaller than ${targetWidth}×${targetHeight}px. 
+                                            Will be centered with transparent padding (no upscaling).
+                                        </small>
+                                    `;
+                                }
+                            }
+                            
+                            // Update dimensions initially
+                            updateCropDimensions();
+                            
+                            // Add event listener for zoom/pan updates
+                            croppieContainer.addEventListener('update', function() {
+                                updateCropDimensions();
+                            });
+                        })
+                        .catch(function(err) {
+                            console.error('Error binding image to Croppie:', err);
+                            alert('Error loading image into cropper');
+                        });
+                };
+                img.src = e.target.result;
+            };
+            
+            reader.onerror = function() {
+                console.error('Error reading file');
+                alert('Error reading file');
+            };
+            
+            reader.readAsDataURL(file);
+            
+            // Show upload form in left panel
+            const uploadForm = document.getElementById('uploadForm');
+            if (uploadForm) {
+                uploadForm.style.display = 'block';
+            }
+            
+            // Set default filename (without extension)
+            const defaultName = file.name.split('.').slice(0, -1).join('.');
+            const customFilenameInput = document.getElementById('customFilename');
+            if (customFilenameInput) {
+                customFilenameInput.value = defaultName;
+            }
+            
+            // Auto-select subfolder based on section
+            const subfolderSelect = document.getElementById('imageSubfolder');
+            if (subfolderSelect) {
+                if (section === 'portfolio') {
+                    subfolderSelect.value = 'portfolio';
+                } else if (section === 'team') {
+                    subfolderSelect.value = 'team';
+                }
+            }
+            
+            // Update path preview
+            const subfolder = subfolderSelect?.value || '';
+            const pathPreview = document.getElementById('uploadPathPreview');
+            if (pathPreview) {
+                pathPreview.textContent = subfolder ? `img/${subfolder}/${file.name}` : `img/${file.name}`;
+            }
+            
+            // Enable confirm button
+            const confirmBtn = document.getElementById('confirmImageBtn');
+            const confirmText = document.getElementById('confirmImageText');
+            if (confirmBtn) confirmBtn.disabled = false;
+            if (confirmText) confirmText.textContent = 'Upload & Use Image';
+        }
+        
+        async function uploadNewImage() {
+            if (!uploadedFile) return;
+            
+            // Get cropped result from Croppie
+            let fileToUpload = uploadedFile;
+            
+            if (croppieInstance) {
+                try {
+                    // Determine exact dimensions based on section
+                    const section = currentImageTarget?.section || 'portfolio';
+                    const targetWidth = 1280;
+                    const targetHeight = section === 'team' ? 1280 : 960;
+                    
+                    // Get the cropped result as a blob
+                    const croppedBlob = await croppieInstance.result({
+                        type: 'blob',
+                        size: 'original',  // Get at original resolution
+                        format: 'png',
+                        quality: 1
+                    });
+                    
+                    // Create a canvas from the blob to check/adjust size
+                    const croppedCanvas = document.createElement('canvas');
+                    const ctx = croppedCanvas.getContext('2d');
+                    
+                    // Load the cropped image
+                    const croppedImage = await createImageBitmap(croppedBlob);
+                    const actualWidth = croppedImage.width;
+                    const actualHeight = croppedImage.height;
+                    
+                    let finalCanvas;
+                    
+                    if (actualWidth >= targetWidth && actualHeight >= targetHeight) {
+                        // Image is large enough - downscale to exact dimensions
+                        finalCanvas = document.createElement('canvas');
+                        finalCanvas.width = targetWidth;
+                        finalCanvas.height = targetHeight;
+                        const finalCtx = finalCanvas.getContext('2d');
+                        finalCtx.imageSmoothingEnabled = true;
+                        finalCtx.imageSmoothingQuality = 'high';
+                        finalCtx.drawImage(croppedImage, 0, 0, targetWidth, targetHeight);
+                    } else {
+                        // Image is too small - don't upscale, center it with transparency
+                        finalCanvas = document.createElement('canvas');
+                        finalCanvas.width = targetWidth;
+                        finalCanvas.height = targetHeight;
+                        const finalCtx = finalCanvas.getContext('2d');
+                        
+                        // Fill with transparent background
+                        finalCtx.clearRect(0, 0, targetWidth, targetHeight);
+                        
+                        // Center the smaller image
+                        const offsetX = Math.floor((targetWidth - actualWidth) / 2);
+                        const offsetY = Math.floor((targetHeight - actualHeight) / 2);
+                        
+                        finalCtx.drawImage(croppedImage, offsetX, offsetY);
+                        
+                        console.log(`Image too small (${actualWidth}x${actualHeight}), centered in ${targetWidth}x${targetHeight} canvas with transparency`);
+                    }
+                    
+                    // Verify final canvas dimensions
+                    if (finalCanvas.width !== targetWidth || finalCanvas.height !== targetHeight) {
+                        console.warn(`Canvas size mismatch: ${finalCanvas.width}x${finalCanvas.height}, expected ${targetWidth}x${targetHeight}`);
+                    }
+                    
+                    // Convert canvas to PNG blob to preserve transparency
+                    const blob = await new Promise(resolve => {
+                        finalCanvas.toBlob(resolve, 'image/png');
+                    });
+                    
+                    // Create a file from the blob with .png extension
+                    const originalName = uploadedFile.name;
+                    const nameWithoutExt = originalName.substring(0, originalName.lastIndexOf('.')) || originalName;
+                    const newFileName = nameWithoutExt + '.png';
+                    
+                    fileToUpload = new File([blob], newFileName, { type: 'image/png' });
+                } catch (error) {
+                    console.error('Cropping error:', error);
+                    alert('Error processing image crop. Using original file.');
+                }
+            }
+            
+            const formData = new FormData();
+            formData.append('file', fileToUpload);
+            
+            const customFilenameInput = document.getElementById('customFilename');
+            const customName = customFilenameInput ? customFilenameInput.value.trim() : '';
+            if (customName) {
+                formData.append('filename', customName);
+            }
+            
+            const subfolderSelect = document.getElementById('imageSubfolder');
+            const subfolder = subfolderSelect ? subfolderSelect.value : '';
+            if (subfolder) {
+                formData.append('subfolder', subfolder);
+            }
+            
+            try {
+                const confirmBtn = document.getElementById('confirmImageBtn');
+                const confirmText = document.getElementById('confirmImageText');
+                
+                if (confirmBtn) confirmBtn.disabled = true;
+                if (confirmText) confirmText.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading...';
+                
+                const response = await fetch('/api/images/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    await updateItemImage(data.path);
+                } else if (data.exists) {
+                    // File already exists - ask user for overwrite
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    if (confirmText) confirmText.textContent = 'Upload & Use Image';
+                    
+                    const overwrite = confirm(`File "${customName || fileToUpload.name}" already exists!\n\nDo you want to overwrite it?`);
+                    
+                    if (overwrite) {
+                        // Create a fresh FormData with overwrite flag
+                        const retryFormData = new FormData();
+                        retryFormData.append('file', fileToUpload);
+                        if (customName) {
+                            retryFormData.append('filename', customName);
+                        }
+                        if (subfolder) {
+                            retryFormData.append('subfolder', subfolder);
+                        }
+                        retryFormData.append('overwrite', 'true');
+                        
+                        if (confirmBtn) confirmBtn.disabled = true;
+                        if (confirmText) confirmText.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Overwriting...';
+                        
+                        const retryResponse = await fetch('/api/images/upload', {
+                            method: 'POST',
+                            body: retryFormData
+                        });
+                        
+                        const retryData = await retryResponse.json();
+                        
+                        if (retryData.success) {
+                            await updateItemImage(retryData.path);
+                        } else {
+                            alert(retryData.error || 'Upload failed');
+                            if (confirmBtn) confirmBtn.disabled = false;
+                            if (confirmText) confirmText.textContent = 'Upload & Use Image';
+                        }
+                    }
+                    // If user cancels, do nothing - they can modify filename and try again
+                } else {
+                    alert(data.error || 'Upload failed');
+                    if (confirmBtn) confirmBtn.disabled = false;
+                    if (confirmText) confirmText.textContent = 'Upload & Use Image';
+                }
+            } catch (error) {
+                alert('Upload error: ' + error.message);
+                const confirmBtn = document.getElementById('confirmImageBtn');
+                const confirmText = document.getElementById('confirmImageText');
+                if (confirmBtn) confirmBtn.disabled = false;
+                if (confirmText) confirmText.textContent = 'Upload & Use Image';
+            }
+        }
+        
+        async function updateItemImage(imagePath) {
+            if (!currentImageTarget) return;
+            
+            const { section, index } = currentImageTarget;
+            const data = section === 'portfolio' ? portfolioData : teamData;
+            
+            // Add cache-busting timestamp to force browser to reload the image
+            // Store the clean path (without timestamp) in the data
+            const cleanPath = imagePath.split('?')[0]; // Remove any existing query params
+            data[index].image = cleanPath;
+            
+            // Save to backend
+            try {
+                const response = await fetch(`/api/${section}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('Image updated successfully!', 'success');
+                    
+                    // Add timestamp to force image reload in the UI
+                    const timestamp = new Date().getTime();
+                    data[index].image = `${cleanPath}?v=${timestamp}`;
+                    
+                    // Re-render the section
+                    if (section === 'portfolio') {
+                        renderPortfolio();
+                    } else {
+                        renderTeam();
+                    }
+                    
+                    imagePickerModal.hide();
+                } else {
+                    alert('Error updating image: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+        
+        // Debounce helper
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
     </script>
 </body>
 </html>
