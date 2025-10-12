@@ -23,6 +23,13 @@ app.secret_key = os.environ.get(
 )
 CORS(app)
 
+# Set production mode from environment variable
+if os.environ.get('PRODUCTION_MODE') or os.environ.get('PASSENGER_APP_ENV'):
+    os.environ['PRODUCTION_MODE'] = '1'
+
+# Expose as 'application' for WSGI servers (Passenger/cPanel)
+application = app
+
 # File upload configuration
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
