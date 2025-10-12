@@ -595,6 +595,11 @@
             background: #f8f9fa;
         }
         
+        /* Better spacing for folder content in modal */
+        #imageGrid .folder-content {
+            padding: 1rem;
+        }
+        
         .folder-content.collapsed {
             display: none;
         }
@@ -605,6 +610,13 @@
             gap: 1rem;
         }
         
+        /* Specific styling for image grid inside the modal */
+        #imageGrid .image-library-grid {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1.25rem;
+            padding: 0.5rem;
+        }
+        
         .image-library-item {
             background: white;
             border-radius: 8px;
@@ -612,6 +624,7 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.08);
             transition: all 0.3s;
             position: relative;
+            cursor: pointer;
         }
         
         .image-library-item:hover {
