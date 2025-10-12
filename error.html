@@ -1,6 +1,148 @@
 <!DOCTYPE html>
-<html>
-  <body>
-    <p>This is an error page.</p>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Error - Page Not Found">
+  <title>404 - Taihill Venture</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="img/logo/logo-2.png">
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/bootstrap-5.3.0.min.css">
+  <link rel="stylesheet" href="css/styles_v2.css">
+  <link rel="stylesheet" href="css/fonts/Raleway/raleway.css">
+  
+  <style>
+    .error-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .error-content {
+      text-align: center;
+      color: white;
+      z-index: 2;
+      padding: 40px 20px;
+    }
+    
+    .error-code {
+      font-size: clamp(8rem, 20vw, 15rem);
+      font-weight: 800;
+      line-height: 1;
+      margin: 0;
+      text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.2);
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .error-message {
+      font-size: clamp(1.5rem, 4vw, 2.5rem);
+      margin: 30px 0 20px;
+      font-weight: 600;
+    }
+    
+    .error-description {
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      margin: 20px auto;
+      max-width: 600px;
+      opacity: 0.95;
+      line-height: 1.6;
+    }
+    
+    .btn-home {
+      display: inline-block;
+      margin-top: 30px;
+      padding: 15px 40px;
+      background: white;
+      color: #667eea;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-home:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+      color: #764ba2;
+    }
+    
+    /* Floating particles */
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: drift linear infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    @keyframes drift {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .logo-container {
+      margin-bottom: 20px;
+    }
+    
+    .logo-container img {
+      max-width: 200px;
+      filter: brightness(0) invert(1);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <section class="error-section">
+    <!-- Animated particles -->
+    <div class="particle" style="width: 80px; height: 80px; left: 10%; animation-duration: 20s; animation-delay: 0s;"></div>
+    <div class="particle" style="width: 60px; height: 60px; left: 30%; animation-duration: 25s; animation-delay: 2s;"></div>
+    <div class="particle" style="width: 100px; height: 100px; left: 50%; animation-duration: 30s; animation-delay: 4s;"></div>
+    <div class="particle" style="width: 70px; height: 70px; left: 70%; animation-duration: 22s; animation-delay: 1s;"></div>
+    <div class="particle" style="width: 90px; height: 90px; left: 85%; animation-duration: 28s; animation-delay: 3s;"></div>
+    
+    <div class="error-content">
+      <div class="logo-container">
+        <img src="img/logo/taihill-logo.png" alt="Taihill Venture">
+      </div>
+      
+      <h1 class="error-code">404</h1>
+      <h2 class="error-message">Houston, We Have a Problem! 🚀</h2>
+      <p class="error-description">
+        Looks like this page took a detour to a parallel universe. 
+        <br>
+        Even our deeptech algorithms couldn't find it. 
+        <br>
+        Don't worry though—we're still funding the future, just not this URL.
+      </p>
+      
+      <a href="https://taihill.vc" class="btn-home">Beam Me Back Home</a>
+    </div>
+  </section>
+</body>
 </html>
