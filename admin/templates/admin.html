@@ -367,6 +367,12 @@
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
         }
         
+        .image-library-item.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            transform: scale(1.02);
+        }
+        
         .image-grid-item img {
             width: 100%;
             height: 100%;
@@ -2323,11 +2329,11 @@
             imageGrid.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary"></div></div>';
             
             try {
-                const response = await fetch('/admin/api/images/list');
+                const response = await fetch('/admin/api/images/folders');
                 const data = await response.json();
                 
                 if (data.success) {
-                    if (data.images.length === 0) {
+                    if (!data.folders || Object.keys(data.folders).length === 0) {
                         imageGrid.innerHTML = `
                             <div class="col-span-full text-center p-5 text-muted">
                                 <i class="bi bi-images fs-1"></i>
@@ -2337,19 +2343,61 @@
                         return;
                     }
                     
-                    imageGrid.innerHTML = data.images.map(img => `
-                        <div class="image-grid-item" data-path="${img.path}" onclick="selectImage('${img.path}')">
-                            <img src="../${img.path}" alt="${img.name}" loading="lazy">
-                            <div class="image-grid-item-info">
-                                <div class="fw-bold">${img.name}</div>
-                                <div class="text-truncate">${img.folder}</div>
-                                <div>${img.size} KB</div>
+                    // Sort folders by name, root folder first
+                    const sortedFolders = Object.entries(data.folders).sort((a, b) => {
+                        if (a[0] === 'root') return -1;
+                        if (b[0] === 'root') return 1;
+                        return a[0].localeCompare(b[0]);
+                    });
+                    
+                    imageGrid.innerHTML = sortedFolders.map(([folderName, images]) => {
+                        const displayName = folderName === 'root' ? 'Root (img/)' : folderName;
+                        const folderPath = folderName === 'root' ? 'img/' : `img/${folderName}/`;
+                        const totalSize = images.reduce((sum, img) => sum + (img.size || 0), 0);
+                        
+                        return `
+                            <div class="folder-group">
+                                <div class="folder-header" onclick="toggleFolderInPicker('${folderName}')">
+                                    <div class="folder-title">
+                                        <div class="folder-icon">
+                                            <i class="bi bi-folder"></i>
+                                        </div>
+                                        <div>
+                                            <div>${escapeHtml(displayName)}</div>
+                                            <small class="text-muted">${folderPath}</small>
+                                        </div>
+                                    </div>
+                                    <div class="folder-info">
+                                        <span>
+                                            <i class="bi bi-file-image"></i> ${images.length} ${images.length === 1 ? 'image' : 'images'}
+                                        </span>
+                                        <span>
+                                            <i class="bi bi-hdd"></i> ${formatFileSize(totalSize)}
+                                        </span>
+                                        <i class="bi bi-chevron-down folder-toggle" id="toggle-picker-${folderName}"></i>
+                                    </div>
+                                </div>
+                                <div class="folder-content" id="content-picker-${folderName}">
+                                    <div class="image-library-grid">
+                                        ${images.map(img => `
+                                            <div class="image-library-item" data-path="${img.path}" data-name="${escapeHtml(img.name)}" onclick="selectImage('${img.path}')">
+                                                <div class="image-library-item-preview">
+                                                    <img src="../${img.path}?t=${Date.now()}" alt="${escapeHtml(img.name)}" loading="lazy">
+                                                </div>
+                                                <div class="image-library-item-info">
+                                                    <div class="image-library-item-name" title="${escapeHtml(img.name)}">${escapeHtml(img.name)}</div>
+                                                    <div class="image-library-item-size">${formatFileSize(img.size || 0)}</div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('');
                     
                     // Setup search
-                    setupImageSearch(data.images);
+                    setupImageSearch(data.folders);
                 } else {
                     imageGrid.innerHTML = `<div class="alert alert-danger">Error loading images: ${data.error}</div>`;
                 }
@@ -2358,13 +2406,37 @@
             }
         }
         
-        function setupImageSearch(images) {
+        // Toggle folder expand/collapse in image picker
+        function toggleFolderInPicker(folderName) {
+            const content = document.getElementById(`content-picker-${folderName}`);
+            const toggle = document.getElementById(`toggle-picker-${folderName}`);
+            
+            if (content && toggle) {
+                content.classList.toggle('collapsed');
+                toggle.classList.toggle('collapsed');
+            }
+        }
+        
+        function setupImageSearch(folders) {
             const searchInput = document.getElementById('imageSearchInput');
             searchInput.oninput = (e) => {
                 const query = e.target.value.toLowerCase();
-                document.querySelectorAll('.image-grid-item').forEach(item => {
-                    const path = item.dataset.path.toLowerCase();
-                    item.style.display = path.includes(query) ? 'block' : 'none';
+                
+                // Search through all folder groups
+                document.querySelectorAll('.folder-group').forEach(folderGroup => {
+                    let hasVisibleImages = false;
+                    
+                    // Check each image in the folder
+                    folderGroup.querySelectorAll('.image-library-item').forEach(item => {
+                        const path = item.dataset.path.toLowerCase();
+                        const name = item.dataset.name.toLowerCase();
+                        const matches = path.includes(query) || name.includes(query);
+                        item.style.display = matches ? 'block' : 'none';
+                        if (matches) hasVisibleImages = true;
+                    });
+                    
+                    // Hide/show entire folder based on whether it has visible images
+                    folderGroup.style.display = hasVisibleImages ? 'block' : 'none';
                 });
             };
         }
@@ -2373,8 +2445,8 @@
             selectedImage = imagePath;
             uploadedFile = null;
             
-            // Update UI
-            document.querySelectorAll('.image-grid-item').forEach(item => {
+            // Update UI - works with both old image-grid-item and new image-library-item
+            document.querySelectorAll('.image-grid-item, .image-library-item').forEach(item => {
                 item.classList.toggle('selected', item.dataset.path === imagePath);
             });
             
