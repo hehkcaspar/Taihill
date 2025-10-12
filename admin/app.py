@@ -11,9 +11,13 @@ import json
 import os
 from datetime import datetime
 from functools import wraps
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = 'change-this-to-a-random-secret-key-in-production'  # IMPORTANT: Change this!
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'change-this-to-a-random-secret-key-in-production')
 CORS(app)
 
 # File upload configuration
@@ -50,9 +54,9 @@ print(f"PARENT_DIR: {PARENT_DIR}")
 print(f"JSON_DIR: {JSON_DIR}")
 print(f"IMG_DIR: {IMG_DIR}")
 
-# Simple authentication - CHANGE THESE CREDENTIALS!
-ADMIN_USERNAME = 'admin@taihill.vc'
-ADMIN_PASSWORD = 'TaihillVC++'
+# Authentication credentials from environment variables
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin@taihill.vc')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'TaihillVC++')
 
 def allowed_file(filename):
     """Check if file extension is allowed"""

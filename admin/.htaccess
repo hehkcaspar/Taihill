@@ -1,14 +1,50 @@
-# htaccess for admin directory - Password protection (optional but recommended)
-# This provides an additional layer of security
+# .htaccess for Taihill Admin Directory
+# This file configures security and routing for the admin panel
 
-# Uncomment these lines if you want to use HTTP Basic Authentication
+# ============================================
+# OPTIONAL: HTTP Basic Authentication
+# ============================================
+# Uncomment these lines to add an extra layer of security
+# You'll need to create a .htpasswd file using cPanel's Password Protected Directories feature
+# or via command line: htpasswd -c /home/YOUR_USERNAME/public_html/admin/.htpasswd adminuser
+
 # AuthType Basic
-# AuthName "Taihill Admin Area"
+# AuthName "Taihill Admin - Restricted Access"
 # AuthUserFile /home/YOUR_CPANEL_USERNAME/public_html/admin/.htpasswd
 # Require valid-user
 
-# Redirect everything to the Python app
-RewriteEngine On
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(.*)$ /admin/$1 [L]
+# ============================================
+# Security Headers
+# ============================================
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "DENY"
+    
+    # XSS Protection
+    Header always set X-XSS-Protection "1; mode=block"
+    
+    # Content Type Options
+    Header always set X-Content-Type-Options "nosniff"
+    
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================
+# Disable Directory Browsing
+# ============================================
+Options -Indexes
+
+# ============================================
+# Protect Sensitive Files
+# ============================================
+<FilesMatch "^(\.env|\.git|\.htpasswd|requirements\.txt|.*\.py|.*\.pyc|.*\.md)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Allow passenger_wsgi.py to be executed
+<Files "passenger_wsgi.py">
+    Order allow,deny
+    Allow from all
+</Files>
