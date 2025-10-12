@@ -1,0 +1,5 @@
+# robots.txt for Taihill Admin Area
+# Prevent search engines from indexing the admin panel
+
+User-agent: *
+Disallow: /

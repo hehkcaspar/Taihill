@@ -1,0 +1,15 @@
+# robots.txt for Taihill Venture Website
+# Control search engine indexing
+
+User-agent: *
+Allow: /
+
+# Disallow admin area
+Disallow: /admin/
+Disallow: /admin
+
+# Disallow JSON data files (optional - they're used by your frontend)
+# Disallow: /json/
+
+# Sitemap
+Sitemap: https://taihill.vc/sitemap.xml
