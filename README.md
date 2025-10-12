@@ -1,208 +1,662 @@
-# Taihill Venture Website
+# Taihill Venture Capital - Website & Admin Panel# Taihill Venture Website
 
-Modern venture capital website with a secure admin panel for content management.
 
-🌐 **Live:** https://taihill.vc | 🔐 **Admin:** https://taihill.vc/admin
+
+Modern, responsive venture capital website with a powerful admin panel for content management. Built with vanilla JavaScript frontend and Flask backend.Modern venture capital website with a secure admin panel for content management.
+
+
+
+**Live Site:** https://taihill.vc  🌐 **Live:** https://taihill.vc | 🔐 **Admin:** https://taihill.vc/admin
+
+**Admin Panel:** https://taihill.vc/admin
+
+---
 
 ---
 
 ## Overview
 
+## 🎯 Overview
+
 **Frontend:** Static single-page website showcasing portfolio companies and team  
-**Backend:** Flask-based admin panel for content management  
+
+Taihill VC's website showcases portfolio companies, team members, and company information with a secure admin panel that allows content editors to manage all content without touching code.**Backend:** Flask-based admin panel for content management  
+
 **Hosting:** Namecheap cPanel with LiteSpeed WSGI
 
+### Key Features
+
 ---
 
-## Quick Start
+**Frontend:**
 
-### Local Development
+- Responsive Bootstrap 5 design## Quick Start
 
-```bash
-# Backend (Admin Panel)
+- Dynamic content loaded from JSON files
+
+- Portfolio showcase with filtering### Local Development
+
+- Team member profiles with modal details
+
+- SEO optimized (sitemap, robots.txt, meta tags)```bash
+
+- Fast loading with optimized assets# Backend (Admin Panel)
+
 cd admin/
-python -m venv venv
-venv\Scripts\activate  # Windows
-pip install -r requirements.txt
-cp .env.example .env   # Edit with your credentials
-python app.py          # Runs on http://localhost:5000
 
-# Frontend (Static Site)
-# Open index.html in browser or use:
-python -m http.server 8000  # http://localhost:8000
-```
+**Admin Panel:**python -m venv venv
 
-### Production Deployment
+- Secure login authenticationvenv\Scripts\activate  # Windows
 
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for complete cPanel setup guide.
+- Portfolio management (add/edit/delete/reorder)pip install -r requirements.txt
 
-**Quick steps:**
-1. Upload files to cPanel File Manager
-2. Setup Python App (3.9+)
-3. Configure environment variables
-4. Restart application
+- Team management (add/edit/delete/reorder)cp .env.example .env   # Edit with your credentials
 
-⏱️ **Time:** ~30-60 minutes
+- About section editingpython app.py          # Runs on http://localhost:5000
 
----
-
-## Project Structure
-
-```
-Taihill/
-├── index.html              # Main website
-├── css/, js/, json/, img/  # Static assets
-├── robots.txt, sitemap.xml # SEO
-├── .htaccess               # Security & caching
-│
-└── admin/                  # Backend (Python Flask)
-    ├── app.py              # Main application
-    ├── lswsgi.py           # LiteSpeed WSGI config
-    ├── requirements.txt    # Dependencies
-    ├── .env.example        # Config template
-    ├── templates/          # HTML templates
-    └── static/             # Admin assets
-```
-
----
-
-## Features
-
-### Frontend
-- Responsive Bootstrap 5 design
-- Dynamic content from JSON
-- Portfolio showcase with filtering
-- Team member profiles
-- SEO optimized
-
-### Admin Panel
-- Secure authentication
-- Portfolio management (add/edit/delete/reorder)
-- Team management (add/edit/delete/reorder)
-- About content editing
 - Image upload with cropping
-- Draft/publish workflow
-- Version history & backups
 
----
+- Image library management# Frontend (Static Site)
 
-## Technology Stack
+- Draft/publish workflow# Open index.html in browser or use:
 
-**Frontend:** HTML5, CSS3, JavaScript (ES6), Bootstrap 5
-**Backend:** Python 3.13.5, Flask 3.0, python-dotenv
-**Hosting:** Namecheap cPanel, LiteSpeed WSGI
-**SSL:** Let's Encrypt
+- Version history with restorepython -m http.server 8000  # http://localhost:8000
 
----
+- Drag-and-drop reordering```
 
-## Configuration
+- Hide/show items without deletion
 
-### Environment Variables (`.env`)
+- Auto-backup on publish### Production Deployment
 
-```env
-FLASK_SECRET_KEY=<generate-with-python-secrets>
-ADMIN_USERNAME=admin@taihill.vc
+
+
+---See **[DEPLOYMENT.md](DEPLOYMENT.md)** for complete cPanel setup guide.
+
+
+
+## 🛠 Tech Stack**Quick steps:**
+
+1. Upload files to cPanel File Manager
+
+### Frontend2. Setup Python App (3.9+)
+
+- **HTML5/CSS3** - Semantic markup and modern styling3. Configure environment variables
+
+- **Bootstrap 5.3** - Responsive UI framework4. Restart application
+
+- **JavaScript (Vanilla)** - No frameworks, pure JS
+
+- **Bootstrap Icons** - Icon library⏱️ **Time:** ~30-60 minutes
+
+
+
+### Backend---
+
+- **Python 3.9+** - Programming language
+
+- **Flask 3.0** - Web framework## Project Structure
+
+- **Flask-CORS** - Cross-origin resource sharing
+
+- **Werkzeug** - WSGI utilities```
+
+- **python-dotenv** - Environment configurationTaihill/
+
+├── index.html              # Main website
+
+### Infrastructure├── css/, js/, json/, img/  # Static assets
+
+- **cPanel/Passenger** - Hosting and WSGI server├── robots.txt, sitemap.xml # SEO
+
+- **Let's Encrypt SSL** - HTTPS encryption├── .htaccess               # Security & caching
+
+- **JSON** - Data storage (portfolio, team, about)│
+
+- **File-based storage** - Images and backups└── admin/                  # Backend (Python Flask)
+
+    ├── app.py              # Main Flask application
+
+---    ├── passenger_wsgi.py   # WSGI entry (auto-generated by cPanel)
+
+    ├── requirements.txt    # Dependencies
+
+## 📁 Project Structure    ├── .env.example        # Config template
+
+    ├── templates/          # HTML templates
+
+```    └── static/             # Admin assets
+
+Taihill/```
+
+├── index.html              # Main website homepage
+
+├── error.html             # Custom error page---
+
+├── robots.txt             # SEO crawler instructions
+
+├── sitemap.xml            # SEO sitemap## Features
+
+├── .htaccess              # Security & caching rules
+
+│### Frontend
+
+├── css/- Responsive Bootstrap 5 design
+
+│   ├── bootstrap-5.3.0.min.css- Dynamic content from JSON
+
+│   ├── styles_v2.css      # Custom styles- Portfolio showcase with filtering
+
+│   └── fonts/             # Custom fonts- Team member profiles
+
+│- SEO optimized
+
+├── js/
+
+│   ├── bootstrap-5.3.0.bundle.min.js### Admin Panel
+
+│   ├── scripts_v2.js      # Frontend logic- Secure authentication
+
+│   └── content-manager_v2.js  # Content loading- Portfolio management (add/edit/delete/reorder)
+
+│- Team management (add/edit/delete/reorder)
+
+├── json/- About content editing
+
+│   ├── portfolio.json     # Portfolio companies data- Image upload with cropping
+
+│   ├── team.json         # Team members data- Draft/publish workflow
+
+│   └── about.json        # About section data- Version history & backups
+
+│
+
+├── img/---
+
+│   ├── portfolio/        # Company logos
+
+│   ├── team/            # Team photos## Technology Stack
+
+│   └── logo/            # Site branding
+
+│**Frontend:** HTML5, CSS3, JavaScript (ES6), Bootstrap 5
+
+└── admin/                # Backend application**Backend:** Python 3.13.5, Flask 3.0, python-dotenv
+
+    ├── app.py           # Flask application**Hosting:** Namecheap cPanel, LiteSpeed WSGI
+
+    ├── passenger_wsgi.py  # WSGI entry (auto-generated)**SSL:** Let's Encrypt
+
+    ├── requirements.txt   # Python dependencies
+
+    ├── .env.example      # Environment config template---
+
+    ├── .env              # Environment config (not in git)
+
+    ├── .htaccess         # Admin security rules## Configuration
+
+    ├── robots.txt        # Block search engines
+
+    ├── templates/### Environment Variables (`.env`)
+
+    │   ├── admin.html    # Main admin interface
+
+    │   └── login.html    # Login page```env
+
+    └── static/           # Admin assets (if any)FLASK_SECRET_KEY=<generate-with-python-secrets>
+
+```ADMIN_USERNAME=admin@taihill.vc
+
 ADMIN_PASSWORD=<strong-password>
-PRODUCTION_MODE=1
+
+---PRODUCTION_MODE=1
+
 FLASK_ENV=production
-```
 
-Generate secret key:
+## 🏗 Architecture```
+
+
+
+### Frontend ArchitectureGenerate secret key:
+
 ```bash
-python -c "import secrets; print(secrets.token_hex(32))"
+
+**Static Site with Dynamic Content:**python -c "import secrets; print(secrets.token_hex(32))"
+
+``````
+
+index.html
+
+    ↓ loads---
+
+scripts_v2.js + content-manager_v2.js
+
+    ↓ fetches## Security
+
+json/portfolio.json, team.json, about.json
+
+    ↓ renders✅ Environment variables for credentials
+
+Dynamic HTML content✅ Flask session encryption
+
+```✅ File upload validation
+
+✅ Admin area blocked from search engines
+
+**Content Loading:**✅ .htaccess file protection
+
+- On page load, JavaScript fetches JSON files✅ HTTPS with force redirect
+
+- Data is rendered into the DOM✅ Security headers (XSS, clickjacking)
+
+- Images are loaded with relative paths
+
+- No server-side rendering needed---
+
+
+
+### Backend Architecture## Documentation
+
+
+
+**Flask Application:**- **[DEPLOYMENT.md](DEPLOYMENT.md)** - Complete cPanel deployment guide
+
+```- **[admin/USER_GUIDE.md](admin/USER_GUIDE.md)** - Admin panel usage guide
+
+Browser → HTTPS → cPanel/Passenger- **[admin/.env.example](admin/.env.example)** - Configuration template
+
+    ↓
+
+passenger_wsgi.py (auto-generated)---
+
+    ↓
+
+app.py (Flask application)## Deployment Checklist
+
+    ↓
+
+JSON files (CRUD operations)- [ ] Generate Flask secret key
+
+    ↓- [ ] Create strong admin password
+
+Image files (upload/manage)- [ ] Upload frontend to `public_html/`
+
+```- [ ] Upload admin to `public_html/admin/`
+
+- [ ] Create `.env` with production values
+
+**Authentication:**- [ ] Setup Python App in cPanel (app.py as startup file)
+
+- Session-based login- [ ] Install dependencies via pip
+
+- Credentials stored in `.env`- [ ] Install SSL certificate
+
+- Protected routes with `@login_required` decorator- [ ] Enable HTTPS redirect
+
+- [ ] Test all functionality
+
+**Draft/Publish Workflow:**
+
+- Edits saved to `*_temp.json` files (drafts)**Detailed steps:** See [DEPLOYMENT.md](DEPLOYMENT.md)
+
+- Publish moves temp files to live files
+
+- Auto-backup created on publish---
+
+- Discard deletes temp files
+
+## Maintenance
+
+**Data Flow:**
+
+```### Update Content
+
+Admin UI → API Endpoint → Temp JSON File → (Publish) → Live JSON File → Frontend1. Login to https://taihill.vc/admin
+
+```2. Edit portfolio, team, or about
+
+3. Save as draft to preview
+
+---4. Publish when ready
+
+
+
+## ⚡ Quick Start### Backup
+
+- Admin creates automatic backups on publish
+
+### Local Development- Manually download JSON files weekly
+
+- Use cPanel backup feature monthly
+
+1. **Clone the repository:**
+
+   ```bash### Updates
+
+   git clone <repository-url>- Frontend: Upload changed files via FTP
+
+   cd Taihill- Backend: Upload changes + restart Python app
+
+   ```- Dependencies: Re-run pip install if requirements.txt changed
+
+
+
+2. **Setup Python environment:**---
+
+   ```bash
+
+   cd admin## Troubleshooting
+
+   python -m venv venv
+
+   **Admin 500 error?**
+
+   # Windows→ Check cPanel error logs
+
+   venv\Scripts\activate→ Verify `app.py` exists in admin folder
+
+   → Verify `passenger_wsgi.py` was auto-generated
+
+   # macOS/Linux→ Re-run pip install
+
+   source venv/bin/activate
+
+   ```**Changes don't appear?**
+
+→ Click "Publish" (not just Save)
+
+3. **Install dependencies:**→ Clear browser cache (Ctrl+F5)
+
+   ```bash
+
+   pip install -r requirements.txt**Can't upload images?**
+
+   ```→ Check folder permissions: 755
+
+→ Verify file size < 10MB
+
+4. **Create `.env` file:**
+
+   ```bash**More help:** See [DEPLOYMENT.md](DEPLOYMENT.md) troubleshooting section
+
+   cp .env.example .env
+
+   ```---
+
+   
+
+   Edit `.env`:## Support
+
+   ```env
+
+   FLASK_SECRET_KEY=your-secret-key-here- **Namecheap Support:** https://www.namecheap.com/support/
+
+   ADMIN_USERNAME=admin@taihill.vc- **Error Logs:** cPanel → Errors → Error Log
+
+   ADMIN_PASSWORD=your-password- **Issues:** Check documentation or contact your developer
+
+   PRODUCTION_MODE=0
+
+   FLASK_ENV=development---
+
+   ```
+
+## License
+
+5. **Run development server:**
+
+   ```bashProprietary - Taihill Venture
+
+   python app.py
+
+   ```---
+
+   
+
+   Backend runs at: http://localhost:5000**Status:** ✅ Production Ready | **Last Updated:** October 2025
+
+
+6. **Open frontend:**
+   - Open `index.html` in browser for frontend
+   - Visit http://localhost:5000 for admin panel
+
+### Project Configuration
+
+**Environment Variables (`.env`):**
+- `FLASK_SECRET_KEY` - Session encryption key (generate with `secrets.token_hex(32)`)
+- `ADMIN_USERNAME` - Admin login email
+- `ADMIN_PASSWORD` - Admin login password
+- `PRODUCTION_MODE` - Set to `1` in production, `0` in development
+- `FLASK_ENV` - `production` or `development`
+
+**Security:**
+- Never commit `.env` to Git
+- Use strong passwords (20+ characters)
+- Generate unique secret key for production
+
+---
+
+## 📋 Features in Detail
+
+### Portfolio Management
+
+- **Add/Edit Companies:** Name, logo, website, description
+- **Drag to Reorder:** Visual order matching frontend
+- **Hide Companies:** Mark as hidden (in database but not shown)
+- **Delete Companies:** Permanent removal with confirmation
+- **Image Management:** Upload logos with built-in cropper
+
+### Team Management
+
+- **Add/Edit Members:** Name, title, photo, bio, email, LinkedIn
+- **Drag to Reorder:** Control display order
+- **Hide Members:** Keep data but hide from public
+- **Delete Members:** Permanent removal
+- **Photo Upload:** Cropping and optimization
+
+### About Section
+
+- **Rich Text Editing:** Full about us content
+- **Draft Preview:** See changes before publishing
+- **Version History:** Restore previous versions
+
+### Image Library
+
+- **Browse by Folder:** Organized view (portfolio/, team/, logo/)
+- **Upload Images:** Drag-and-drop or click to upload
+- **Crop Images:** Built-in Croppie integration
+- **Delete Images:** Remove unused images
+- **Download Images:** Export from library
+
+### Draft/Publish System
+
+- **Safe Editing:** Changes saved as drafts
+- **One-Click Publish:** Push changes to production
+- **Auto Backup:** Every publish creates a backup
+- **Discard Drafts:** Cancel changes easily
+
+### Version History
+
+- **View Backups:** See all previous versions with timestamps
+- **Restore Version:** Roll back to any previous state
+- **File Size Info:** See backup file sizes
+
+---
+
+## 🔒 Security Features
+
+- **HTTPS Only:** Forced SSL redirect in production
+- **Session Authentication:** Secure cookie-based sessions
+- **CSRF Protection:** Flask session security
+- **File Upload Validation:** Type and size restrictions
+- **Admin Blocking:** robots.txt prevents search indexing
+- **Path Traversal Prevention:** Secure file handling
+- **XSS Prevention:** HTML escaping on output
+- **Security Headers:** X-Content-Type-Options, X-Frame-Options, etc.
+
+---
+
+## 📊 Data Structure
+
+### portfolio.json
+```json
+[
+  {
+    "name": "Company Name",
+    "image": "img/portfolio/company-logo.png",
+    "link": "https://company.com",
+    "description": "Company description",
+    "hidden": false,
+    "order": 1
+  }
+]
+```
+
+### team.json
+```json
+[
+  {
+    "name": "John Doe",
+    "title": "Partner",
+    "image": "img/team/john-doe.jpg",
+    "bio": "Biography text",
+    "email": "john@taihill.vc",
+    "linkedin": "https://linkedin.com/in/johndoe",
+    "hidden": false,
+    "order": 1
+  }
+]
+```
+
+### about.json
+```json
+{
+  "content": "About us text content"
+}
 ```
 
 ---
 
-## Security
+## 🎨 Frontend Customization
 
-✅ Environment variables for credentials
-✅ Flask session encryption
-✅ File upload validation
-✅ Admin area blocked from search engines
-✅ .htaccess file protection
-✅ HTTPS with force redirect
-✅ Security headers (XSS, clickjacking)
+### Styling
+- Main styles: `css/styles_v2.css`
+- Bootstrap overrides and custom components
+- Responsive breakpoints follow Bootstrap 5
+
+### Content Loading
+- Logic: `js/content-manager_v2.js`
+- Portfolio filtering and rendering
+- Team modal interactions
+- JSON data fetching
+
+### Main Scripts
+- Logic: `js/scripts_v2.js`
+- Smooth scrolling
+- Navigation highlighting
+- UI interactions
 
 ---
 
-## Documentation
+## 📝 Usage
 
-- **[DEPLOYMENT.md](DEPLOYMENT.md)** - Complete cPanel deployment guide
-- **[admin/USER_GUIDE.md](admin/USER_GUIDE.md)** - Admin panel usage guide
-- **[admin/.env.example](admin/.env.example)** - Configuration template
+### For Content Editors
+
+See [admin/USER_GUIDE.md](admin/USER_GUIDE.md) for detailed instructions on:
+- Logging into the admin panel
+- Managing portfolio companies
+- Managing team members
+- Editing about content
+- Uploading and managing images
+- Using draft/publish workflow
+- Restoring previous versions
+
+### For Developers
+
+**Adding New Features:**
+1. Backend: Add routes to `app.py`
+2. Frontend: Add UI to `templates/admin.html`
+3. Test locally before deploying
+4. Update documentation
+
+**Modifying Data Structure:**
+1. Update JSON schema
+2. Update backend validation in `app.py`
+3. Update frontend rendering in admin.html
+4. Migrate existing data if needed
 
 ---
 
-## Deployment Checklist
+## 🚀 Deployment
 
+For detailed deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+**Quick Deployment Checklist:**
 - [ ] Generate Flask secret key
 - [ ] Create strong admin password
-- [ ] Upload frontend to `public_html/`
-- [ ] Upload admin to `public_html/admin/`
-- [ ] Create `.env` with production values
-- [ ] Setup Python App in cPanel
-- [ ] Verify `lswsgi.py` uploaded (LiteSpeed WSGI)
-- [ ] Install dependencies via pip
+- [ ] Upload files to cPanel
+- [ ] Configure Python app (app.py as startup file)
+- [ ] Install dependencies
+- [ ] Create `.env` file
 - [ ] Install SSL certificate
 - [ ] Enable HTTPS redirect
 - [ ] Test all functionality
 
-**Detailed steps:** See [DEPLOYMENT.md](DEPLOYMENT.md)
+---
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**Admin shows 500 error:**
+- Check cPanel error logs
+- Verify `app.py` exists in admin folder
+- Verify `passenger_wsgi.py` was auto-generated
+- Re-run pip install
+- Check `.env` file format
+
+**Images not loading:**
+- Verify relative paths (no leading slash)
+- Check file permissions (755 for folders, 644 for files)
+- Clear browser cache
+
+**Changes don't appear:**
+- Click "Publish" (not just Save Draft)
+- Clear browser cache (Ctrl+F5)
+- Verify JSON files updated
+
+**Can't upload images:**
+- Check folder permissions: 755
+- Verify file size < 10MB
+- Check file format (png, jpg, jpeg, gif, svg)
 
 ---
 
-## Maintenance
+## 🤝 Contributing
 
-### Update Content
-1. Login to https://taihill.vc/admin
-2. Edit portfolio, team, or about
-3. Save as draft to preview
-4. Publish when ready
+This is a private project for Taihill Venture Capital. For internal development:
 
-### Backup
-- Admin creates automatic backups on publish
-- Manually download JSON files weekly
-- Use cPanel backup feature monthly
-
-### Updates
-- Frontend: Upload changed files via FTP
-- Backend: Upload changes + restart Python app
-- Dependencies: Re-run pip install if requirements.txt changed
+1. Create feature branch from `master`
+2. Make changes and test locally
+3. Commit with descriptive messages
+4. Create pull request for review
+5. Deploy to production after approval
 
 ---
 
-## Troubleshooting
+## 📄 License
 
-**Admin 500 error?**
-→ Check cPanel error logs
-→ Verify `lswsgi.py` exists in admin folder
-→ Re-run pip install
-
-**Changes don't appear?**
-→ Click "Publish" (not just Save)
-→ Clear browser cache (Ctrl+F5)
-
-**Can't upload images?**
-→ Check folder permissions: 755
-→ Verify file size < 10MB
-
-**More help:** See [DEPLOYMENT.md](DEPLOYMENT.md) troubleshooting section
+Proprietary - © 2025 Taihill Venture Capital. All rights reserved.
 
 ---
 
-## Support
+## 📞 Support
 
-- **Namecheap Support:** https://www.namecheap.com/support/
-- **Error Logs:** cPanel → Errors → Error Log
-- **Issues:** Check documentation or contact your developer
-
----
-
-## License
-
-Proprietary - Taihill Venture
+For technical support or questions:
+- **Documentation:** See [DEPLOYMENT.md](DEPLOYMENT.md) and [admin/USER_GUIDE.md](admin/USER_GUIDE.md)
+- **Issues:** Contact development team
+- **Admin Access:** Contact site administrator
 
 ---
 
-**Status:** ✅ Production Ready | **Last Updated:** October 2025
+**Last Updated:** October 12, 2025  
+**Version:** 1.0.0

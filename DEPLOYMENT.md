@@ -1,418 +1,1201 @@
-# Deployment Guide - Namecheap cPanel
+# Deployment Guide - Taihill Venture Capital Website# Deployment Guide - Namecheap cPanel
 
-Complete guide to deploy Taihill Venture website to Namecheap cPanel hosting.
+
+
+Complete guide to deploy and maintain the Taihill VC website locally and in production.Complete guide to deploy Taihill Venture website to Namecheap cPanel hosting.
+
+
+
+------
+
+
+
+## Table of Contents## Overview
+
+
+
+1. [Prerequisites](#prerequisites)**Frontend:** Static files → `public_html/` → https://taihill.vc
+
+2. [Local Development Setup](#local-development-setup)**Backend:** Python Flask app (WSGI) → `public_html/admin/` → https://taihill.vc/admin
+
+3. [Production Deployment (cPanel)](#production-deployment-cpanel)**Time:** ~60 minutes (first deployment)
+
+4. [Testing & Verification](#testing--verification)
+
+5. [Maintenance](#maintenance)**Note:** cPanel automatically generates `passenger_wsgi.py` to launch the Flask application.
+
+6. [Troubleshooting](#troubleshooting)
 
 ---
-
-## Overview
-
-**Frontend:** Static files → `public_html/` → https://taihill.vc
-**Backend:** Python Flask app (LiteSpeed WSGI) → `public_html/admin/` → https://taihill.vc/admin
-**Time:** ~60 minutes (first deployment)
-
-**Note:** Namecheap cPanel uses **LiteSpeed WSGI** (lswsgi.py), not Passenger WSGI.
 
 ---
 
 ## Prerequisites
 
-- [ ] Namecheap cPanel access
-- [ ] Domain `taihill.vc` DNS configured
-- [ ] Python 3.9+ available in cPanel
-- [ ] Flask secret key generated
-- [ ] Strong admin password created
+## Prerequisites
 
-**Generate secret key:**
+- [ ] Namecheap cPanel access
+
+### For Local Development- [ ] Domain `taihill.vc` DNS configured
+
+- [ ] Python 3.9+ available in cPanel
+
+- **Python 3.9+** - [Download](https://www.python.org/downloads/)- [ ] Flask secret key generated
+
+- **Git** - Version control- [ ] Strong admin password created
+
+- **Text Editor** - VS Code recommended
+
+- **Web Browser** - Chrome/Firefox/Edge**Generate secret key:**
+
 ```bash
-python -c "import secrets; print(secrets.token_hex(32))"
+
+### For Production Deploymentpython -c "import secrets; print(secrets.token_hex(32))"
+
 ```
 
----
+- **cPanel Access** - Hosting account credentials
 
-## Part 1: Frontend Deployment (15 min)
+- **Domain Access** - DNS configuration access---
 
-### 1.1 Access cPanel File Manager
+- **FTP/SFTP Client** - FileZilla recommended (optional, can use cPanel File Manager)
 
-1. Login to Namecheap cPanel
+- **Generated Credentials:**## Part 1: Frontend Deployment (15 min)
+
+  - Flask secret key: `python -c "import secrets; print(secrets.token_hex(32))"`
+
+  - Strong admin password (20+ characters)### 1.1 Access cPanel File Manager
+
+
+
+---1. Login to Namecheap cPanel
+
 2. Open **File Manager**
-3. Navigate to `public_html` directory
+
+## Local Development Setup3. Navigate to `public_html` directory
+
 4. Delete default files if present
+
+### 1. Clone Repository
 
 ### 1.2 Upload Files
 
-Upload these to `public_html/`:
-- `index.html`, `error.html`, `robots.txt`, `sitemap.xml`, `.htaccess`
-- `css/` folder (entire)
+```bash
+
+git clone <repository-url>Upload these to `public_html/`:
+
+cd Taihill- `index.html`, `error.html`, `robots.txt`, `sitemap.xml`, `.htaccess`
+
+```- `css/` folder (entire)
+
 - `js/` folder (entire)
-- `json/` folder (portfolio.json, team.json, about.json)
+
+### 2. Setup Backend- `json/` folder (portfolio.json, team.json, about.json)
+
 - `img/` folder (all images)
 
-**Methods:**
+```bash
+
+cd admin**Methods:**
+
 - **File Manager:** Click Upload button
-- **FTP:** Use FileZilla (faster for many images)
+
+# Create virtual environment- **FTP:** Use FileZilla (faster for many images)
+
+python -m venv venv
 
 ### 1.3 Set Permissions
 
-- Folders: `755`
-- Files: `644`
+# Activate virtual environment
 
-### 1.4 Test Frontend
+# Windows:- Folders: `755`
 
-Visit `http://taihill.vc` - should show homepage
+venv\Scripts\activate- Files: `644`
 
----
+# macOS/Linux:
 
-## Part 2: Backend Deployment (30 min)
+source venv/bin/activate### 1.4 Test Frontend
 
-### 2.1 Create Admin Directory
 
-1. In `public_html/`, create folder: `admin`
-2. Enter the `admin` folder
 
-### 2.2 Upload Backend Files
+# Install dependenciesVisit `http://taihill.vc` - should show homepage
 
-Upload to `public_html/admin/`:
-- `app.py`, `lswsgi.py`, `requirements.txt`
-- `.htaccess`, `.env.example`, `robots.txt`
-- `templates/` folder (entire)
-- `static/` folder (if exists)
+pip install -r requirements.txt
 
-**Do NOT upload:** `venv/`, `__pycache__/`, `.env`, `passenger_wsgi.py`
+```---
 
-**Note:** Namecheap uses `lswsgi.py` (LiteSpeed WSGI), not `passenger_wsgi.py`
 
-### 2.3 Create `.env` File
 
-1. Copy `.env.example` to `.env`
-2. Edit `.env` with production values:
+### 3. Configure Environment## Part 2: Backend Deployment (30 min)
 
-```env
-FLASK_SECRET_KEY=<your-generated-64-char-key>
+
+
+Create `admin/.env` file:### 2.1 Create Admin Directory
+
+
+
+```env1. In `public_html/`, create folder: `admin`
+
+FLASK_SECRET_KEY=your-generated-secret-key-here2. Enter the `admin` folder
+
 ADMIN_USERNAME=admin@taihill.vc
+
+ADMIN_PASSWORD=YourStrongPassword123!### 2.2 Upload Backend Files
+
+PRODUCTION_MODE=0
+
+FLASK_ENV=developmentUpload to `public_html/admin/`:
+
+```- `app.py`, `requirements.txt`
+
+- `.htaccess`, `.env.example`, `robots.txt`
+
+**Generate secret key:**- `templates/` folder (entire)
+
+```bash- `static/` folder (if exists)
+
+python -c "import secrets; print(secrets.token_hex(32))"
+
+```**Do NOT upload:** `venv/`, `__pycache__/`, `.env`
+
+
+
+### 4. Run Development Server**Note:** `passenger_wsgi.py` is auto-generated by cPanel - do not upload manually.
+
+
+
+```bash### 2.3 Create `.env` File
+
+# From admin directory
+
+python app.py1. Copy `.env.example` to `.env`
+
+```2. Edit `.env` with production values:
+
+
+
+Server starts at: http://localhost:5000```env
+
+FLASK_SECRET_KEY=<your-generated-64-char-key>
+
+### 5. Test LocallyADMIN_USERNAME=admin@taihill.vc
+
 ADMIN_PASSWORD=<your-strong-password>
-PRODUCTION_MODE=1
-FLASK_ENV=production
-```
 
-3. Set `.env` permissions to `600`
+**Frontend:**PRODUCTION_MODE=1
 
-### 2.4 Setup Python App
+- Open `index.html` in browserFLASK_ENV=production
+
+- Or visit http://localhost:5000/home```
+
+
+
+**Admin Panel:**3. Set `.env` permissions to `600`
+
+- Visit http://localhost:5000
+
+- Login with credentials from `.env`### 2.4 Setup Python App
+
+- Test all CRUD operations
 
 1. cPanel → **Setup Python App**
-2. Click **Create Application**
+
+### 6. Make Changes2. Click **Create Application**
+
 3. Configure:
-   - **Python Version:** 3.13.5 (or 3.9+)
-   - **Application Root:** `admin`
-   - **Application URL:** `admin`
-   - **Application Startup File:** `lswsgi.py`
-   - **Application Entry Point:** `application`
-4. Click **Create**
 
-**Important:** Namecheap cPanel uses LiteSpeed with `lswsgi.py`, not Passenger WSGI.
+**Frontend:**   - **Python Version:** 3.13.5 (or 3.9+)
 
-### 2.5 Configure lswsgi.py (Automatic)
+- Edit `index.html`, `css/styles_v2.css`, `js/scripts_v2.js`   - **Application Root:** `admin`
 
-The `lswsgi.py` file is pre-configured to:
-1. Add the application directory to Python path
-2. Set production mode environment variable
-3. Import the Flask application
+- Refresh browser to see changes   - **Application URL:** `admin`
 
-**Content of lswsgi.py:**
+   - **Application Startup File:** `app.py`
+
+**Backend:**   - **Application Entry Point:** `application`
+
+- Edit `admin/app.py`, `admin/templates/*.html`4. Click **Create**
+
+- Restart Flask server (Ctrl+C, then `python app.py`)
+
+**Note:** cPanel will automatically generate `passenger_wsgi.py` to load your Flask app.
+
+**Data:**
+
+- JSON files in `json/` directory### 2.5 Verify Auto-Generated Files
+
+- Images in `img/` directory
+
+After creating the app, cPanel automatically creates `passenger_wsgi.py` which:
+
+---1. Adds the application directory to Python path
+
+2. Loads your `app.py` module
+
+## Production Deployment (cPanel)3. Exposes the `application` object for WSGI
+
+
+
+### Overview**Generated passenger_wsgi.py:**
+
 ```python
+
+**Environment:** cPanel with Python Selector and Passenger WSGI  import importlib.machinery
+
+**Time:** ~60 minutes (first deployment)  import importlib.util
+
+**Hosting:** Namecheap or similar cPanel hostingimport os
+
 import sys
-import os
 
-# Add the application directory to Python path
-app_dir = os.path.dirname(__file__)
-sys.path.insert(0, app_dir)
+### Part 1: Frontend Deployment (15 min)
 
-# Set production mode environment variable
-os.environ['PRODUCTION_MODE'] = '1'
+sys.path.insert(0, os.path.dirname(__file__))
 
-# Import Flask application
-from app import app as application
-```
+#### 1.1 Access cPanel File Manager
 
-**No manual editing required** - cPanel automatically configures the virtual environment path.
+def load_source(modname, filename):
 
-### 2.6 Install Dependencies
+1. Login to cPanel    loader = importlib.machinery.SourceFileLoader(modname, filename)
 
-1. Go to **Setup Python App** → Edit your application
-2. Scroll to **Run Pip Install**
-3. Verify path: `/home/username/public_html/admin/requirements.txt`
+2. Open **File Manager**    spec = importlib.util.spec_from_file_location(modname, filename, loader=loader)
+
+3. Navigate to `public_html`    module = importlib.util.module_from_spec(spec)
+
+4. Delete default files if present (index.html, etc.)    loader.exec_module(module)
+
+    return module
+
+#### 1.2 Upload Frontend Files
+
+wsgi = load_source("wsgi", "app.py")
+
+Upload these to `public_html/`:application = wsgi.application
+
+- `index.html````
+
+- `error.html`
+
+- `robots.txt`**No manual editing required** - this file is managed by cPanel.
+
+- `sitemap.xml`
+
+- `.htaccess`### 2.6 Install Dependencies
+
+- `css/` folder (entire)
+
+- `js/` folder (entire)1. Go to **Setup Python App** → Edit your application
+
+- `json/` folder (entire)2. Scroll to **Run Pip Install**
+
+- `img/` folder (entire)3. Verify path: `/home/username/public_html/admin/requirements.txt`
+
 4. Click **Run Pip Install**
-5. Wait for completion (Flask, flask-cors, Werkzeug, python-dotenv)
 
-### 2.7 Restart Application
+**Methods:**5. Wait for completion (Flask, flask-cors, Werkzeug, python-dotenv)
 
-Click **Restart** button in Setup Python App
+- **File Manager:** Use Upload button (slower for many files)
 
-### 2.8 Test Backend
+- **FTP/SFTP:** Use FileZilla (faster, recommended)### 2.7 Restart Application
 
-Visit `http://taihill.vc/admin` - should show login page
+  - Host: `ftp.yourdomain.com`
 
----
+  - Username: Your cPanel usernameClick **Restart** button in Setup Python App
 
-## Part 3: SSL & Security (15 min)
+  - Password: Your cPanel password
 
-### 3.1 Install SSL Certificate
+  - Port: 21 (FTP) or 22 (SFTP)### 2.8 Test Backend
 
-1. cPanel → **SSL/TLS Status**
+
+
+#### 1.3 Set PermissionsVisit `http://taihill.vc/admin` - should show login page
+
+
+
+Right-click folders/files → Change Permissions:---
+
+- **Folders:** `755` (rwxr-xr-x)
+
+- **Files:** `644` (rw-r--r--)## Part 3: SSL & Security (15 min)
+
+
+
+#### 1.4 Test Frontend### 3.1 Install SSL Certificate
+
+
+
+Visit `http://yourdomain.com` - should show homepage1. cPanel → **SSL/TLS Status**
+
 2. Select `taihill.vc`
-3. Click **Install** Let's Encrypt certificate
+
+---3. Click **Install** Let's Encrypt certificate
+
 4. Wait 1-2 minutes for installation
+
+### Part 2: Backend Deployment (30 min)
 
 ### 3.2 Enable HTTPS Redirect
 
+#### 2.1 Create Admin Directory
+
 1. Edit `public_html/.htaccess`
-2. Find and uncomment (remove `#` from):
+
+In `public_html/`, create folder: `admin`2. Find and uncomment (remove `#` from):
+
    ```apache
-   # Force HTTPS
+
+#### 2.2 Upload Backend Files   # Force HTTPS
+
    <IfModule mod_rewrite.c>
-       RewriteEngine On
-       RewriteCond %{HTTPS} off
-       RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-   </IfModule>
-   ```
-3. Save file
-4. Test: `http://taihill.vc` should redirect to `https://taihill.vc`
+
+Upload to `public_html/admin/`:       RewriteEngine On
+
+- `app.py`       RewriteCond %{HTTPS} off
+
+- `requirements.txt`       RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+- `.htaccess`   </IfModule>
+
+- `.env.example`   ```
+
+- `robots.txt`3. Save file
+
+- `templates/` folder (entire)4. Test: `http://taihill.vc` should redirect to `https://taihill.vc`
+
+- `static/` folder (if exists)
 
 ---
+
+**Do NOT upload:** `venv/`, `__pycache__/`, `.env`
 
 ## Part 4: Testing & Verification
 
+**Note:** `passenger_wsgi.py` is auto-generated by cPanel - do not upload manually
+
 ### Frontend Tests ✅
-- [ ] Homepage loads at `https://taihill.vc`
+
+#### 2.3 Create Production `.env` File- [ ] Homepage loads at `https://taihill.vc`
+
 - [ ] Portfolio section displays
-- [ ] Team section displays
+
+In `public_html/admin/`, create `.env`:- [ ] Team section displays
+
 - [ ] About section displays
-- [ ] All images load
-- [ ] Navigation works
-- [ ] Mobile responsive
-- [ ] No console errors
 
-### Backend Tests ✅
-- [ ] Admin loads at `https://taihill.vc/admin`
+```env- [ ] All images load
+
+FLASK_SECRET_KEY=<your-generated-64-char-key>- [ ] Navigation works
+
+ADMIN_USERNAME=admin@taihill.vc- [ ] Mobile responsive
+
+ADMIN_PASSWORD=<your-strong-password>- [ ] No console errors
+
+PRODUCTION_MODE=1
+
+FLASK_ENV=production### Backend Tests ✅
+
+```- [ ] Admin loads at `https://taihill.vc/admin`
+
 - [ ] Login page displays
-- [ ] Can login with credentials
+
+Set permissions to `600` (rw-------)- [ ] Can login with credentials
+
 - [ ] Dashboard displays
-- [ ] Can view portfolio items
+
+#### 2.4 Setup Python App in cPanel- [ ] Can view portfolio items
+
 - [ ] Can view team members
-- [ ] Can view about content
-- [ ] Can upload images
-- [ ] Can save drafts
-- [ ] Can publish changes
-- [ ] Changes appear on main site
 
-### Security Tests ✅
-- [ ] HTTPS active
-- [ ] HTTP redirects to HTTPS
+1. cPanel → **Setup Python App**- [ ] Can view about content
+
+2. Click **Create Application**- [ ] Can upload images
+
+3. Configure:- [ ] Can save drafts
+
+   - **Python Version:** 3.9+ (highest available)- [ ] Can publish changes
+
+   - **Application Root:** `admin` (relative to public_html)- [ ] Changes appear on main site
+
+   - **Application URL:** `admin`
+
+   - **Application Startup File:** `app.py`### Security Tests ✅
+
+   - **Application Entry Point:** `application`- [ ] HTTPS active
+
+4. Click **Create**- [ ] HTTP redirects to HTTPS
+
 - [ ] Admin requires login
-- [ ] Wrong password denied
+
+**Important:** cPanel will automatically generate `passenger_wsgi.py`- [ ] Wrong password denied
+
 - [ ] `.env` not accessible via browser
-- [ ] Python files not downloadable
+
+#### 2.5 Verify Auto-Generated Files- [ ] Python files not downloadable
+
 - [ ] `/admin/robots.txt` exists
-- [ ] No security warnings
 
----
+After creating the app, verify `passenger_wsgi.py` was created in `public_html/admin/`:- [ ] No security warnings
 
-## Troubleshooting
 
-### Admin shows 500 error
 
-**Check:**
+```python---
+
+import importlib.machinery
+
+import importlib.util## Troubleshooting
+
+import os
+
+import sys### Admin shows 500 error
+
+
+
+sys.path.insert(0, os.path.dirname(__file__))**Check:**
+
 1. Error logs: cPanel → Errors → Error Log
-2. `lswsgi.py` exists in `/admin/` folder
-3. All dependencies installed (re-run pip install)
-4. `.env` file exists with correct format
-5. Restart Python app in Setup Python App
+
+def load_source(modname, filename):2. `app.py` exists in `/admin/` folder
+
+    loader = importlib.machinery.SourceFileLoader(modname, filename)3. All dependencies installed (re-run pip install)
+
+    spec = importlib.util.spec_from_file_location(modname, filename, loader=loader)4. `.env` file exists with correct format
+
+    module = importlib.util.module_from_spec(spec)5. `passenger_wsgi.py` was auto-generated by cPanel
+
+    loader.exec_module(module)6. Restart Python app in Setup Python App
+
+    return module
 
 ### Changes don't appear on website
 
-**Check:**
-1. Clicked **Publish** (not just Save Draft)
+wsgi = load_source("wsgi", "app.py")
+
+application = wsgi.application**Check:**
+
+```1. Clicked **Publish** (not just Save Draft)
+
 2. Clear browser cache (Ctrl+F5)
-3. JSON files updated (check timestamps)
+
+#### 2.6 Install Dependencies3. JSON files updated (check timestamps)
+
 4. File permissions correct (644)
 
-### Images won't upload
+1. In **Setup Python App**, find your application
 
-**Check:**
-1. `img/` folder permissions: 755
+2. Scroll to **Run Pip Install**### Images won't upload
+
+3. Verify path: `/home/username/public_html/admin/requirements.txt`
+
+4. Click **Run Pip Install****Check:**
+
+5. Wait for completion (installs Flask, flask-cors, Werkzeug, python-dotenv)1. `img/` folder permissions: 755
+
 2. `img/portfolio/` and `img/team/` exist
-3. File size < 10MB
+
+#### 2.7 Restart Application3. File size < 10MB
+
 4. Correct file formats (png, jpg, jpeg, gif, svg)
+
+Click **Restart** button in Setup Python App
 
 ### Can't login to admin
 
+#### 2.8 Test Backend
+
 **Check:**
-1. `.env` file exists in `/admin/`
+
+Visit `http://yourdomain.com/admin` - should show login page1. `.env` file exists in `/admin/`
+
 2. Credentials correct in `.env`
-3. Browser cookies enabled
+
+---3. Browser cookies enabled
+
 4. Try incognito/private mode
+
+### Part 3: SSL & Security (15 min)
 
 ### Frontend loads but sections empty
 
+#### 3.1 Install SSL Certificate
+
 **Check:**
-1. `json/portfolio.json` exists
-2. `json/team.json` exists
-3. JSON files have correct content
-4. Browser console for errors (F12)
 
----
+1. cPanel → **SSL/TLS Status**1. `json/portfolio.json` exists
 
-## Post-Deployment
+2. Select your domain2. `json/team.json` exists
 
-### Immediate Tasks
-1. Test all features thoroughly
-2. Submit sitemap to Google Search Console
-3. Setup monitoring (UptimeRobot recommended)
-4. Check error logs
-5. Document admin credentials securely
+3. Click **Install** Let's Encrypt certificate3. JSON files have correct content
 
-### Regular Maintenance
+4. Wait 1-2 minutes for installation4. Browser console for errors (F12)
+
+
+
+#### 3.2 Enable HTTPS Redirect---
+
+
+
+Edit `public_html/.htaccess`, ensure these lines are present:## Post-Deployment
+
+
+
+```apache### Immediate Tasks
+
+# Force HTTPS1. Test all features thoroughly
+
+RewriteEngine On2. Submit sitemap to Google Search Console
+
+RewriteCond %{HTTPS} off3. Setup monitoring (UptimeRobot recommended)
+
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]4. Check error logs
+
+```5. Document admin credentials securely
+
+
+
+#### 3.3 Test SSL### Regular Maintenance
+
 - **Weekly:** Download JSON backups
-- **Monthly:** Full cPanel backup
-- **Quarterly:** Review error logs, update packages
-- **As needed:** Monitor uptime, check SSL expiry
 
----
+1. Visit `http://yourdomain.com` - should redirect to `https://`- **Monthly:** Full cPanel backup
 
-## Updating the Site
+2. Check for padlock icon in browser- **Quarterly:** Review error logs, update packages
 
-### Update Content (Admin Panel)
+3. Visit `https://yourdomain.com/admin` - should work- **As needed:** Monitor uptime, check SSL expiry
+
+
+
+------
+
+
+
+## Testing & Verification## Updating the Site
+
+
+
+### Frontend Tests ✅### Update Content (Admin Panel)
+
 1. Login to `https://taihill.vc/admin`
-2. Make changes
-3. Save as draft
-4. Review changes
-5. Publish
 
-### Update Code
-1. Make changes locally
-2. Test thoroughly
+- [ ] Homepage loads at `https://yourdomain.com`2. Make changes
+
+- [ ] Portfolio section displays companies3. Save as draft
+
+- [ ] Team section displays members4. Review changes
+
+- [ ] About section displays content5. Publish
+
+- [ ] All images load correctly
+
+- [ ] Navigation works smoothly### Update Code
+
+- [ ] Mobile responsive (test on phone)1. Make changes locally
+
+- [ ] No console errors (F12 → Console)2. Test thoroughly
+
 3. Upload changed files via FTP/File Manager
-4. For Python changes: Restart app in Setup Python App
+
+### Backend Tests ✅4. For Python changes: Restart app in Setup Python App
+
 5. Clear browser cache
 
----
+- [ ] Admin loads at `https://yourdomain.com/admin`
 
-## File Permissions Reference
+- [ ] Login page displays---
 
-```
-Folders:    755 (rwxr-xr-x) - Public read/execute
-Files:      644 (rw-r--r--) - Public read
-.env:       600 (rw-------) - Owner only
-```
+- [ ] Can login with credentials
 
----
+- [ ] Dashboard displays correctly## File Permissions Reference
 
-## cPanel Paths Reference
+- [ ] Can view portfolio items
 
-```
-Frontend:        /home/USERNAME/public_html/
-Backend:         /home/USERNAME/public_html/admin/
-Virtual env:     /home/USERNAME/virtualenv/public_html_admin/3.9/
-Python binary:   /home/USERNAME/virtualenv/public_html_admin/3.9/bin/python3
-Error logs:      /home/USERNAME/logs/error_log
-```
+- [ ] Can add new portfolio item```
+
+- [ ] Can edit portfolio itemFolders:    755 (rwxr-xr-x) - Public read/execute
+
+- [ ] Can delete portfolio itemFiles:      644 (rw-r--r--) - Public read
+
+- [ ] Can reorder portfolio items (drag-and-drop).env:       600 (rw-------) - Owner only
+
+- [ ] Can view team members```
+
+- [ ] Can add new team member
+
+- [ ] Can edit team member---
+
+- [ ] Can delete team member
+
+- [ ] Can reorder team members## cPanel Paths Reference
+
+- [ ] Can edit about content
+
+- [ ] Can upload images```
+
+- [ ] Can view image libraryFrontend:        /home/USERNAME/public_html/
+
+- [ ] Can delete imagesBackend:         /home/USERNAME/public_html/admin/
+
+- [ ] Can save draftsVirtual env:     /home/USERNAME/virtualenv/public_html_admin/3.9/
+
+- [ ] Can publish changesPython binary:   /home/USERNAME/virtualenv/public_html_admin/3.9/bin/python3
+
+- [ ] Can view version historyError logs:      /home/USERNAME/logs/error_log
+
+- [ ] Can restore previous version```
+
+- [ ] Changes appear on main site after publish
 
 Replace `USERNAME` with your actual cPanel username.
+
+### Security Tests ✅
+
+---
+
+- [ ] HTTPS active (padlock icon)
+
+- [ ] HTTP redirects to HTTPS## Security Best Practices
+
+- [ ] Admin requires login
+
+- [ ] Wrong password denied1. **Strong Passwords:** 20+ characters, mixed case, numbers, symbols
+
+- [ ] `.env` not accessible via browser2. **Secret Key:** Generate new random key for production
+
+- [ ] Python files not downloadable3. **File Permissions:** Never 777, use 755/644
+
+- [ ] `/admin/robots.txt` blocks search engines4. **Regular Updates:** Keep Python packages updated
+
+- [ ] No security warnings in browser5. **Monitor Logs:** Check for suspicious activity
+
+6. **Backups:** Regular automated backups
+
+---7. **HTTPS Only:** Force HTTPS redirect
+
+8. **`.env` Security:** Never commit to Git, permissions 600
+
+## Maintenance
+
+---
+
+### Regular Tasks
+
+## Support Resources
+
+**Daily:**
+
+- Monitor uptime (use UptimeRobot or similar)- **Namecheap Support:** https://www.namecheap.com/support/
+
+- Check for broken links- **cPanel Docs:** Available in cPanel
+
+- **Error Logs:** cPanel → Errors → Error Log
+
+**Weekly:**- **Python App Logs:** Setup Python App → View Logs
+
+- Review error logs (cPanel → Errors)
+
+- Download JSON backups manually---
+
+- Test admin panel functionality
+
+## Quick Commands
+
+**Monthly:**
+
+- Full cPanel backup**Check Python version:**
+
+- Review and clean unused images```bash
+
+- Update dependencies if neededpython3 --version
+
+- Check SSL expiry date```
+
+
+
+**Quarterly:****View error log (last 50 lines):**
+
+- Review security logs```bash
+
+- Update Python packagestail -n 50 ~/logs/error_log
+
+- Performance audit```
+
+- Content review
+
+**Activate virtual environment:**
+
+### Updating Content```bash
+
+source ~/virtualenv/public_html_admin/3.9/bin/activate
+
+**Via Admin Panel (Recommended):**```
+
+1. Login to `https://yourdomain.com/admin`
+
+2. Make changes**Check installed packages:**
+
+3. Save as draft```bash
+
+4. Review changespip list
+
+5. Click **Publish**```
+
+
+
+**Via Direct File Edit (Advanced):**---
+
+1. Edit JSON files in `public_html/json/`
+
+2. Maintain JSON format## Deployment Checklist
+
+3. Clear browser cache
+
+4. Test changes**Preparation:**
+
+- [ ] Flask secret key generated
+
+### Updating Code- [ ] Admin password created (20+ chars)
+
+- [ ] All content finalized
+
+**Backend Updates:**- [ ] Images optimized
+
+1. Edit `admin/app.py` or templates locally- [ ] Tested locally
+
+2. Test thoroughly on local environment
+
+3. Upload changed files via FTP/File Manager**Frontend:**
+
+4. Restart Python app in cPanel- [ ] Files uploaded to `public_html/`
+
+5. Test on production- [ ] Permissions set (755/644)
+
+6. Monitor error logs- [ ] Homepage loads
+
+
+
+**Frontend Updates:****Backend:**
+
+1. Edit HTML/CSS/JS locally- [ ] Files uploaded to `public_html/admin/`
+
+2. Test in browser- [ ] `.env` created with production values
+
+3. Upload changed files- [ ] Python app created in cPanel
+
+4. Clear browser cache (Ctrl+F5)- [ ] `app.py` set as startup file
+
+5. Test on production- [ ] Dependencies installed
+
+- [ ] Application restarted
+
+**Dependency Updates:**- [ ] `passenger_wsgi.py` auto-generated by cPanel
+
+1. Update `requirements.txt`- [ ] Admin login works
+
+2. Upload to server
+
+3. In Setup Python App, run Pip Install**Security:**
+
+4. Restart application- [ ] SSL certificate installed
+
+5. Test thoroughly- [ ] HTTPS redirect enabled
+
+- [ ] `.env` permissions set to 600
+
+### Backup Strategy- [ ] robots.txt blocking /admin/
+
+- [ ] No sensitive files accessible
+
+**Automatic Backups:**
+
+- Admin panel creates backups on publish**Testing:**
+
+- Format: `portfolio.json.backup.YYYYMMDD_HHMMSS`- [ ] All frontend features work
+
+- Location: `public_html/json/`- [ ] All admin features work
+
+- [ ] Content publishing works
+
+**Manual Backups:**- [ ] Image uploads work
+
+1. Download entire `public_html/` via FTP- [ ] No console errors
+
+2. Or use cPanel Backup feature- [ ] Mobile responsive
+
+3. Store securely off-server
+
+4. Keep at least 3 versions**Final:**
+
+- [ ] Sitemap submitted to Google
+
+**Restore from Backup:**- [ ] Monitoring setup
+
+1. Use admin panel Version History- [ ] Backups configured
+
+2. Or manually replace JSON files- [ ] Credentials documented
+
+3. Restart if needed- [ ] Team trained on admin panel
+
+4. Verify on frontend
+
+---
+
+---
+
+**Deployment complete! Your site is live at https://taihill.vc** 🚀
+
+## Troubleshooting
+
+*For admin panel usage, see [admin/USER_GUIDE.md](admin/USER_GUIDE.md)*
+
+### Admin Panel Issues
+
+#### 500 Internal Server Error
+
+**Symptoms:** Admin shows "500 Internal Server Error"
+
+**Solutions:**
+1. Check cPanel error logs (cPanel → Errors → Error Log)
+2. Verify `app.py` exists in `/home/username/public_html/admin/`
+3. Verify `passenger_wsgi.py` was auto-generated by cPanel
+4. Check `.env` file exists and has correct format
+5. Re-run pip install in Setup Python App
+6. Restart Python application
+7. Check file permissions (644 for files, 755 for folders)
+
+**Check logs:**
+```bash
+tail -n 50 ~/logs/error_log
+```
+
+#### Can't Login / Invalid Credentials
+
+**Solutions:**
+1. Verify credentials in `.env` file
+2. Check `.env` file permissions (should be 600)
+3. Try incognito/private browsing mode
+4. Clear browser cookies
+5. Check if session secret key is set
+6. Restart Python app
+
+#### Changes Don't Appear on Website
+
+**Solutions:**
+1. Ensure you clicked **Publish** (not just Save Draft)
+2. Clear browser cache (Ctrl+F5 or Cmd+Shift+R)
+3. Verify JSON files were updated (check timestamps)
+4. Check file permissions (644)
+5. Try different browser
+6. Check for JavaScript errors (F12 → Console)
+
+#### Images Won't Upload
+
+**Solutions:**
+1. Verify `img/` folder permissions: 755
+2. Verify subfolders exist: `img/portfolio/`, `img/team/`
+3. Check file size < 10MB
+4. Verify file format (png, jpg, jpeg, gif, svg, webp)
+5. Check disk space quota in cPanel
+6. Try different browser
+7. Check upload_max_filesize in PHP settings
+
+#### Publish Button Not Showing
+
+**Solutions:**
+1. Make a change (it only shows when there are pending changes)
+2. Refresh the page
+3. Check browser console for errors
+4. Verify temp files can be created (check permissions)
+
+---
+
+### Frontend Issues
+
+#### Images Not Loading
+
+**Solutions:**
+1. Verify image paths in JSON (should be relative: `img/portfolio/logo.png`)
+2. No leading slash in paths
+3. Check file permissions (644)
+4. Verify files exist in correct folder
+5. Clear browser cache
+6. Check for typos in filenames
+7. Verify case sensitivity (Linux is case-sensitive)
+
+#### Portfolio/Team Not Showing
+
+**Solutions:**
+1. Check JSON files exist: `json/portfolio.json`, `json/team.json`
+2. Verify JSON format is valid (use JSONLint.com)
+3. Check browser console for errors (F12 → Console)
+4. Ensure `hidden: false` in JSON
+5. Clear browser cache
+6. Check file permissions (644)
+
+#### Layout Broken / CSS Not Loading
+
+**Solutions:**
+1. Verify `css/` folder uploaded correctly
+2. Check file paths in `index.html`
+3. Clear browser cache (Ctrl+F5)
+4. Check file permissions (644)
+5. Verify Bootstrap CSS file exists
+6. Check for HTTPS mixed content warnings
+
+---
+
+### Python/cPanel Issues
+
+#### Module Not Found Error
+
+**Solutions:**
+1. Re-run pip install in Setup Python App
+2. Verify `requirements.txt` uploaded correctly
+3. Check Python version matches requirements
+4. Restart Python application
+5. Check virtual environment path
+
+#### Python App Won't Start
+
+**Solutions:**
+1. Check error logs in cPanel
+2. Verify Python version is 3.9+
+3. Verify `app.py` has correct syntax
+4. Check `passenger_wsgi.py` exists and is correct
+5. Verify `.env` file format
+6. Check file permissions
+7. Try creating app again from scratch
+
+#### Virtual Environment Issues
+
+**Solutions:**
+1. Delete and recreate Python app in cPanel
+2. Let cPanel regenerate virtual environment
+3. Re-run pip install
+4. Restart application
+
+---
+
+### Performance Issues
+
+#### Site Loading Slowly
+
+**Solutions:**
+1. Enable browser caching (already in `.htaccess`)
+2. Optimize images (compress before upload)
+3. Check server resources in cPanel
+4. Monitor traffic/bandwidth
+5. Consider CDN for static assets
+
+#### Admin Panel Slow
+
+**Solutions:**
+1. Check server resources
+2. Clear old backup files (keep last 10)
+3. Optimize images in library
+4. Check error logs for issues
+5. Restart Python application
+
+---
+
+## Common File Locations
+
+### cPanel Paths
+
+```
+Frontend:        /home/username/public_html/
+Backend:         /home/username/public_html/admin/
+Virtual env:     /home/username/virtualenv/public_html_admin/3.X/
+Python binary:   /home/username/virtualenv/public_html_admin/3.X/bin/python
+Error logs:      /home/username/logs/error_log
+JSON files:      /home/username/public_html/json/
+Images:          /home/username/public_html/img/
+Backups:         /home/username/public_html/json/*.backup.*
+```
+
+Replace `username` with your cPanel username and `3.X` with Python version.
+
+### File Permissions
+
+```
+Folders:         755 (rwxr-xr-x)
+Files:           644 (rw-r--r--)
+.env:            600 (rw-------)
+```
 
 ---
 
 ## Security Best Practices
 
-1. **Strong Passwords:** 20+ characters, mixed case, numbers, symbols
-2. **Secret Key:** Generate new random key for production
-3. **File Permissions:** Never 777, use 755/644
-4. **Regular Updates:** Keep Python packages updated
-5. **Monitor Logs:** Check for suspicious activity
-6. **Backups:** Regular automated backups
-7. **HTTPS Only:** Force HTTPS redirect
-8. **`.env` Security:** Never commit to Git, permissions 600
+### Password Security
+
+- Use 20+ character passwords
+- Mix uppercase, lowercase, numbers, symbols
+- Don't reuse passwords
+- Change periodically (quarterly)
+- Store securely (password manager)
+
+### Secret Key
+
+- Generate unique key per environment
+- Never commit to Git
+- Rotate periodically
+- Use `secrets.token_hex(32)` to generate
+
+### File Security
+
+- Never set permissions to 777
+- Keep `.env` at 600
+- Don't commit sensitive files to Git
+- Regular security audits
+
+### Access Security
+
+- Limit cPanel access
+- Use strong FTP passwords
+- Enable 2FA if available
+- Monitor access logs
+- Regular password changes
 
 ---
 
 ## Support Resources
 
-- **Namecheap Support:** https://www.namecheap.com/support/
-- **cPanel Docs:** Available in cPanel
+### cPanel Resources
+
+- **cPanel Documentation:** Available in cPanel interface
 - **Error Logs:** cPanel → Errors → Error Log
 - **Python App Logs:** Setup Python App → View Logs
+- **File Manager:** cPanel → Files → File Manager
+
+### External Resources
+
+- **Flask Documentation:** https://flask.palletsprojects.com/
+- **Bootstrap 5 Docs:** https://getbootstrap.com/docs/5.3/
+- **Python Docs:** https://docs.python.org/3/
+- **Passenger Docs:** https://www.phusionpassenger.com/docs/
+
+### Project Documentation
+
+- **README.md** - Project overview and features
+- **admin/USER_GUIDE.md** - Admin panel user guide
+- **This file** - Deployment and maintenance
 
 ---
 
-## Quick Commands
+## Quick Reference Commands
 
-**Check Python version:**
+### Local Development
+
 ```bash
-python3 --version
+# Activate virtual environment (Windows)
+cd admin
+venv\Scripts\activate
+
+# Activate virtual environment (macOS/Linux)
+cd admin
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Run development server
+python app.py
+
+# Generate secret key
+python -c "import secrets; print(secrets.token_hex(32))"
+
+# Deactivate virtual environment
+deactivate
 ```
 
-**View error log (last 50 lines):**
+### cPanel Commands (SSH)
+
 ```bash
+# View error log (last 50 lines)
 tail -n 50 ~/logs/error_log
-```
 
-**Activate virtual environment:**
-```bash
-source ~/virtualenv/public_html_admin/3.9/bin/activate
-```
+# Check Python version
+python3 --version
 
-**Check installed packages:**
-```bash
+# Activate virtual environment
+source ~/virtualenv/public_html_admin/3.X/bin/activate
+
+# List installed packages
 pip list
+
+# Check disk space
+du -sh ~/public_html/*
 ```
 
 ---
 
 ## Deployment Checklist
 
-**Preparation:**
-- [ ] Flask secret key generated
-- [ ] Admin password created (20+ chars)
-- [ ] All content finalized
-- [ ] Images optimized
-- [ ] Tested locally
+### Pre-Deployment
 
-**Frontend:**
+- [ ] Code tested locally
+- [ ] Flask secret key generated
+- [ ] Strong admin password created
+- [ ] All images optimized
+- [ ] JSON data finalized
+- [ ] `.env` file prepared
+- [ ] Documentation reviewed
+
+### Frontend Deployment
+
 - [ ] Files uploaded to `public_html/`
 - [ ] Permissions set (755/644)
-- [ ] Homepage loads
+- [ ] `.htaccess` uploaded
+- [ ] Homepage accessible
 
-**Backend:**
+### Backend Deployment
+
 - [ ] Files uploaded to `public_html/admin/`
 - [ ] `.env` created with production values
+- [ ] `.env` permissions set to 600
 - [ ] Python app created in cPanel
-- [ ] `lswsgi.py` uploaded (not passenger_wsgi.py)
-- [ ] Dependencies installed
+- [ ] `app.py` set as startup file
+- [ ] `application` set as entry point
+- [ ] Dependencies installed via pip
 - [ ] Application restarted
-- [ ] Admin login works
+- [ ] `passenger_wsgi.py` auto-generated
+- [ ] Admin login accessible
 
-**Security:**
+### Security
+
 - [ ] SSL certificate installed
 - [ ] HTTPS redirect enabled
-- [ ] `.env` permissions set to 600
-- [ ] robots.txt blocking /admin/
+- [ ] Admin requires login
+- [ ] `/admin/robots.txt` blocking crawlers
 - [ ] No sensitive files accessible
+- [ ] Security headers enabled
 
-**Testing:**
+### Testing
+
 - [ ] All frontend features work
-- [ ] All admin features work
-- [ ] Content publishing works
+- [ ] All admin CRUD operations work
 - [ ] Image uploads work
+- [ ] Draft/publish workflow works
+- [ ] Version history works
 - [ ] No console errors
 - [ ] Mobile responsive
+- [ ] Cross-browser tested
 
-**Final:**
-- [ ] Sitemap submitted to Google
-- [ ] Monitoring setup
+### Post-Deployment
+
+- [ ] Sitemap submitted to Google Search Console
+- [ ] Monitoring setup (UptimeRobot)
 - [ ] Backups configured
-- [ ] Credentials documented
+- [ ] Credentials documented securely
 - [ ] Team trained on admin panel
+- [ ] Documentation updated
 
 ---
 
-**Deployment complete! Your site is live at https://taihill.vc** 🚀
+**Deployment Complete!** Your site is live at https://yourdomain.com 🚀
 
-*For admin panel usage, see [admin/USER_GUIDE.md](admin/USER_GUIDE.md)*
+For admin panel usage instructions, see [admin/USER_GUIDE.md](admin/USER_GUIDE.md)
+
+---
+
+**Last Updated:** October 12, 2025  
+**Version:** 1.0.0
