@@ -1706,6 +1706,9 @@
                 `;
             }
             
+            // Attach URL normalization to the URL input fields
+            attachUrlNormalization();
+            
             editModal.show();
         }
         
@@ -1753,6 +1756,9 @@
                     </div>
                 `;
             }
+            
+            // Attach URL normalization to the URL input fields
+            attachUrlNormalization();
             
             editModal.show();
         }
@@ -1939,12 +1945,9 @@
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData);
             
-            // Normalize URL fields by adding https:// prefix if missing
-            if (data.url) {
-                data.url = normalizeUrl(data.url);
-            }
-            if (data.linkedin) {
-                data.linkedin = normalizeUrl(data.linkedin);
+            // Normalize URL fields by adding https:// prefix if missing (backup normalization)
+            if (data.link) {
+                data.link = normalizeUrl(data.link);
             }
             
             if (currentSection === 'portfolio') {
@@ -2022,6 +2025,26 @@
             
             // Add https:// prefix
             return 'https://' + url;
+        }
+        
+        // Attach URL normalization to URL input fields
+        function attachUrlNormalization() {
+            const urlInputs = document.querySelectorAll('input[type="url"]');
+            urlInputs.forEach(input => {
+                // Normalize on blur (when user leaves the field)
+                input.addEventListener('blur', function() {
+                    if (this.value) {
+                        this.value = normalizeUrl(this.value);
+                    }
+                });
+                
+                // Also normalize on form submit attempt (backup)
+                input.form?.addEventListener('submit', function(e) {
+                    if (input.value) {
+                        input.value = normalizeUrl(input.value);
+                    }
+                }, { once: true, capture: true });
+            });
         }
         
         // Escape HTML to prevent XSS
