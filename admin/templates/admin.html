@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taihill Admin Dashboard</title>
+    <title>Taihill Admin</title>
     
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -103,6 +103,8 @@
         .nav-item-badge {
             margin-left: auto;
             font-size: 0.75rem;
+            color: #adb5bd;
+            font-weight: 400;
         }
         
         /* Main Content */
@@ -513,6 +515,168 @@
             background: var(--primary-gradient);
             border-color: transparent;
         }
+        
+        /* Image Library Styles */
+        .folder-group {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+        
+        .folder-header {
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.05) 0%, transparent 100%);
+            border-bottom: 1px solid #e9ecef;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+        
+        .folder-header:hover {
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.1) 0%, transparent 100%);
+        }
+        
+        .folder-header.collapsed {
+            border-bottom: none;
+        }
+        
+        .folder-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 600;
+            color: #212529;
+            font-size: 1.1rem;
+        }
+        
+        .folder-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .folder-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .folder-toggle {
+            transition: transform 0.3s;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+        
+        .folder-toggle.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .folder-content {
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+        
+        .folder-content.collapsed {
+            display: none;
+        }
+        
+        .image-library-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .image-library-item {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .image-library-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .image-library-item-preview {
+            width: 100%;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-library-item-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .image-library-item-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .image-library-item:hover .image-library-item-overlay {
+            opacity: 1;
+        }
+        
+        .image-library-item-info {
+            padding: 0.75rem;
+        }
+        
+        .image-library-item-name {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #212529;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .image-library-item-size {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            padding: 0;
+        }
     </style>
 </head>
 <body>
@@ -522,7 +686,7 @@
             <i class="bi bi-list fs-4"></i>
         </button>
         <div class="navbar-brand-custom">
-            <i class="bi bi-speedometer2"></i> Taihill Dashboard
+            <i class="bi bi-speedometer2"></i> Taihill Admin Panel
         </div>
         <div class="ms-auto d-flex align-items-center">
             <span class="text-muted me-3 d-none d-md-inline">
@@ -548,12 +712,17 @@
             <a class="nav-item-custom" data-section="portfolio" onclick="switchSection('portfolio')">
                 <i class="bi bi-briefcase"></i>
                 <span>Portfolio Companies</span>
-                <span class="badge badge-custom nav-item-badge" id="portfolio-count">0</span>
+                <span class="nav-item-badge" id="portfolio-count">0</span>
             </a>
             <a class="nav-item-custom" data-section="team" onclick="switchSection('team')">
                 <i class="bi bi-people"></i>
                 <span>Team Members</span>
-                <span class="badge badge-custom nav-item-badge" id="team-count">0</span>
+                <span class="nav-item-badge" id="team-count">0</span>
+            </a>
+            <a class="nav-item-custom" data-section="images" onclick="switchSection('images')">
+                <i class="bi bi-images"></i>
+                <span>Image Library</span>
+                <span class="nav-item-badge" id="images-count">0</span>
             </a>
             
             <div class="nav-section-title mt-4">Coming Soon</div>
@@ -673,6 +842,25 @@
                         <span class="visually-hidden">Loading...</span>
                     </div>
                     <p class="mt-3">Loading team data...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Images Section -->
+        <div id="images-section" class="content-section" style="display: none;">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-images text-primary"></i> Image Library
+                </h1>
+                <p class="page-subtitle">Manage all website images organized by folders</p>
+            </div>
+            
+            <div id="images-container">
+                <div class="loading-state">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted mt-3">Loading images...</p>
                 </div>
             </div>
         </div>
@@ -929,6 +1117,7 @@
             loadPortfolioData();
             loadTeamData();
             loadAboutData();
+            loadImagesCount();
             setupImagePicker();
             
             // Sidebar toggle for mobile
@@ -956,6 +1145,11 @@
                 sec.style.display = 'none';
             });
             document.getElementById(`${section}-section`).style.display = 'block';
+            
+            // Load images data when switching to images section
+            if (section === 'images') {
+                loadImagesData();
+            }
         }
         
         // Load portfolio data
@@ -1017,6 +1211,164 @@
                 }
             } catch (error) {
                 showToast('Connection error loading about', 'danger');
+            }
+        }
+        
+        // Load images data
+        async function loadImagesData() {
+            try {
+                const response = await fetch('/api/images/folders');
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderImageLibrary(result.folders);
+                    document.getElementById('images-count').textContent = result.total_count || 0;
+                } else {
+                    showToast('Error loading images', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error loading images', 'danger');
+            }
+        }
+        
+        // Load only images count (lightweight version for initial page load)
+        async function loadImagesCount() {
+            try {
+                const response = await fetch('/api/images/folders');
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('images-count').textContent = result.total_count || 0;
+                }
+            } catch (error) {
+                console.error('Error loading images count:', error);
+                // Silent fail - don't show toast on initial load
+            }
+        }
+        
+        // Render image library
+        function renderImageLibrary(folders) {
+            const container = document.getElementById('images-container');
+            
+            if (!folders || Object.keys(folders).length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-images"></i>
+                        <h3>No Images Found</h3>
+                        <p class="text-muted">Upload images through the image picker to see them here.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort folders by name, root folder first
+            const sortedFolders = Object.entries(folders).sort((a, b) => {
+                if (a[0] === 'root') return -1;
+                if (b[0] === 'root') return 1;
+                return a[0].localeCompare(b[0]);
+            });
+            
+            container.innerHTML = sortedFolders.map(([folderName, images]) => {
+                const displayName = folderName === 'root' ? 'Root (img/)' : folderName;
+                const folderPath = folderName === 'root' ? 'img/' : `img/${folderName}/`;
+                const totalSize = images.reduce((sum, img) => sum + (img.size || 0), 0);
+                
+                return `
+                    <div class="folder-group">
+                        <div class="folder-header" onclick="toggleFolder('${folderName}')">
+                            <div class="folder-title">
+                                <div class="folder-icon">
+                                    <i class="bi bi-folder"></i>
+                                </div>
+                                <div>
+                                    <div>${escapeHtml(displayName)}</div>
+                                    <small class="text-muted">${folderPath}</small>
+                                </div>
+                            </div>
+                            <div class="folder-info">
+                                <span>
+                                    <i class="bi bi-file-image"></i> ${images.length} ${images.length === 1 ? 'image' : 'images'}
+                                </span>
+                                <span>
+                                    <i class="bi bi-hdd"></i> ${formatFileSize(totalSize)}
+                                </span>
+                                <i class="bi bi-chevron-down folder-toggle" id="toggle-${folderName}"></i>
+                            </div>
+                        </div>
+                        <div class="folder-content" id="content-${folderName}">
+                            <div class="image-library-grid">
+                                ${images.map(img => `
+                                    <div class="image-library-item">
+                                        <div class="image-library-item-preview">
+                                            <img src="${img.path}?t=${Date.now()}" alt="${escapeHtml(img.name)}" loading="lazy">
+                                            <div class="image-library-item-overlay">
+                                                <button class="btn btn-primary btn-icon" onclick="downloadImage('${img.path}', '${escapeHtml(img.name)}')" title="Download">
+                                                    <i class="bi bi-download"></i>
+                                                </button>
+                                                <button class="btn btn-danger btn-icon" onclick="deleteImage('${img.path}', '${escapeHtml(img.name)}')" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="image-library-item-info">
+                                            <div class="image-library-item-name" title="${escapeHtml(img.name)}">${escapeHtml(img.name)}</div>
+                                            <div class="image-library-item-size">${formatFileSize(img.size || 0)}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Toggle folder expand/collapse
+        function toggleFolder(folderName) {
+            const content = document.getElementById(`content-${folderName}`);
+            const toggle = document.getElementById(`toggle-${folderName}`);
+            
+            if (content && toggle) {
+                content.classList.toggle('collapsed');
+                toggle.classList.toggle('collapsed');
+            }
+        }
+        
+        // Download image
+        function downloadImage(imagePath, imageName) {
+            const link = document.createElement('a');
+            link.href = imagePath;
+            link.download = imageName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        // Delete image
+        async function deleteImage(imagePath, imageName) {
+            if (!confirm(`Are you sure you want to delete "${imageName}"?\n\nWarning: This will permanently delete the file and cannot be undone. If this image is used in portfolio or team sections, those items will show broken images.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/images/delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ path: imagePath })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`Deleted ${imageName}`, 'success');
+                    loadImagesData(); // Reload the image library
+                } else {
+                    showToast(result.error || 'Failed to delete image', 'danger');
+                }
+            } catch (error) {
+                showToast('Connection error deleting image', 'danger');
             }
         }
         

@@ -51,8 +51,8 @@ print(f"JSON_DIR: {JSON_DIR}")
 print(f"IMG_DIR: {IMG_DIR}")
 
 # Simple authentication - CHANGE THESE CREDENTIALS!
-ADMIN_USERNAME = 'admin'
-ADMIN_PASSWORD = 'taihill2025'  # CHANGE THIS!
+ADMIN_USERNAME = 'admin@taihill.vc'
+ADMIN_PASSWORD = 'TaihillVC++'
 
 def allowed_file(filename):
     """Check if file extension is allowed"""
@@ -499,6 +499,132 @@ def check_image_exists():
         return jsonify({'exists': exists, 'filename': filename})
         
     except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/images/folders', methods=['GET'])
+@login_required
+def get_images_by_folder():
+    """Get all images organized by folder"""
+    try:
+        folders = {}
+        
+        # Helper function to get image info
+        def get_image_info(filepath, relative_path):
+            try:
+                stat = os.stat(filepath)
+                return {
+                    'name': os.path.basename(filepath),
+                    'path': relative_path.replace('\\', '/'),
+                    'size': stat.st_size,
+                    'modified': datetime.fromtimestamp(stat.st_mtime).isoformat()
+                }
+            except Exception as e:
+                print(f"Error getting info for {filepath}: {e}")
+                return None
+        
+        # Check if IMG_DIR exists
+        if not os.path.exists(IMG_DIR):
+            return jsonify({
+                'success': True,
+                'folders': {},
+                'total_count': 0
+            })
+        
+        # Get root level images
+        root_images = []
+        for item in os.listdir(IMG_DIR):
+            item_path = os.path.join(IMG_DIR, item)
+            if os.path.isfile(item_path) and item.lower().endswith(tuple(f'.{ext}' for ext in ALLOWED_EXTENSIONS)):
+                relative_path = f'img/{item}'
+                info = get_image_info(item_path, relative_path)
+                if info:
+                    root_images.append(info)
+        
+        if root_images:
+            folders['root'] = root_images
+        
+        # Get images from subfolders
+        for folder_name in os.listdir(IMG_DIR):
+            folder_path = os.path.join(IMG_DIR, folder_name)
+            if os.path.isdir(folder_path):
+                folder_images = []
+                
+                # Walk through the subfolder
+                for root, dirs, files in os.walk(folder_path):
+                    for file in files:
+                        if file.lower().endswith(tuple(f'.{ext}' for ext in ALLOWED_EXTENSIONS)):
+                            file_path = os.path.join(root, file)
+                            # Get relative path from IMG_DIR
+                            rel_path = os.path.relpath(file_path, PARENT_DIR)
+                            relative_path = rel_path.replace('\\', '/')
+                            info = get_image_info(file_path, relative_path)
+                            if info:
+                                folder_images.append(info)
+                
+                if folder_images:
+                    folders[folder_name] = folder_images
+        
+        # Sort images within each folder by name
+        for folder in folders.values():
+            folder.sort(key=lambda x: x['name'].lower())
+        
+        # Calculate total count
+        total_count = sum(len(images) for images in folders.values())
+        
+        return jsonify({
+            'success': True,
+            'folders': folders,
+            'total_count': total_count
+        })
+        
+    except Exception as e:
+        print(f"Error getting images by folder: {str(e)}")
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/images/delete', methods=['POST'])
+@login_required
+def delete_image():
+    """Delete an image file"""
+    try:
+        data = request.json
+        image_path = data.get('path', '').strip()
+        
+        if not image_path:
+            return jsonify({'success': False, 'error': 'Image path is required'}), 400
+        
+        # Security: Ensure path is within img directory
+        # Remove leading slash if present
+        if image_path.startswith('/'):
+            image_path = image_path[1:]
+        
+        # Construct full path
+        full_path = os.path.join(PARENT_DIR, image_path)
+        
+        # Normalize paths and check if file is within IMG_DIR
+        full_path = os.path.normpath(full_path)
+        img_dir_norm = os.path.normpath(IMG_DIR)
+        
+        if not full_path.startswith(img_dir_norm):
+            return jsonify({'success': False, 'error': 'Invalid image path'}), 403
+        
+        # Check if file exists
+        if not os.path.exists(full_path):
+            return jsonify({'success': False, 'error': 'Image not found'}), 404
+        
+        # Check if it's a file (not a directory)
+        if not os.path.isfile(full_path):
+            return jsonify({'success': False, 'error': 'Path is not a file'}), 400
+        
+        # Delete the file
+        os.remove(full_path)
+        
+        return jsonify({
+            'success': True,
+            'message': f'Image deleted successfully'
+        })
+        
+    except Exception as e:
+        print(f"Error deleting image: {str(e)}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/backups/<section>', methods=['GET'])
