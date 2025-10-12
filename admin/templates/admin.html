@@ -1155,7 +1155,7 @@
         // Load portfolio data
         async function loadPortfolioData() {
             try {
-                const response = await fetch('/api/portfolio');
+                const response = await fetch('/admin/api/portfolio');
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1176,7 +1176,7 @@
         // Load team data
         async function loadTeamData() {
             try {
-                const response = await fetch('/api/team');
+                const response = await fetch('/admin/api/team');
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1197,7 +1197,7 @@
         // Load about data
         async function loadAboutData() {
             try {
-                const response = await fetch('/api/about');
+                const response = await fetch('/admin/api/about');
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1217,7 +1217,7 @@
         // Load images data
         async function loadImagesData() {
             try {
-                const response = await fetch('/api/images/folders');
+                const response = await fetch('/admin/api/images/folders');
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1234,7 +1234,7 @@
         // Load only images count (lightweight version for initial page load)
         async function loadImagesCount() {
             try {
-                const response = await fetch('/api/images/folders');
+                const response = await fetch('/admin/api/images/folders');
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1300,7 +1300,7 @@
                                 ${images.map(img => `
                                     <div class="image-library-item">
                                         <div class="image-library-item-preview">
-                                            <img src="${img.path}?t=${Date.now()}" alt="${escapeHtml(img.name)}" loading="lazy">
+                                            <img src="../${img.path}?t=${Date.now()}" alt="${escapeHtml(img.name)}" loading="lazy">
                                             <div class="image-library-item-overlay">
                                                 <button class="btn btn-primary btn-icon" onclick="downloadImage('${img.path}', '${escapeHtml(img.name)}')" title="Download">
                                                     <i class="bi bi-download"></i>
@@ -1351,7 +1351,7 @@
             }
             
             try {
-                const response = await fetch('/api/images/delete', {
+                const response = await fetch('/admin/api/images/delete', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -1375,20 +1375,32 @@
         // Update publish button visibility
         async function updatePublishButton() {
             try {
-                const response = await fetch('/api/pending-changes');
+                console.log('[updatePublishButton] Checking for pending changes...');
+                const response = await fetch('/admin/api/pending-changes?t=' + Date.now(), { credentials: 'same-origin' });
+                
+                if (!response.ok) {
+                    console.error('[updatePublishButton] HTTP error:', response.status, response.statusText);
+                    return;
+                }
+                
                 const result = await response.json();
+                console.log('[updatePublishButton] API response:', result);
                 
                 if (result.success) {
                     const publishBtn = document.getElementById('publishBtn');
                     if (result.has_any_changes) {
+                        console.log('[updatePublishButton] Changes detected, showing button');
                         publishBtn.classList.remove('d-none');
                         publishBtn.innerHTML = '<i class="bi bi-upload"></i> Publish Changes';
                     } else {
+                        console.log('[updatePublishButton] No changes detected, hiding button');
                         publishBtn.classList.add('d-none');
                     }
+                } else {
+                    console.error('[updatePublishButton] API returned error:', result);
                 }
             } catch (error) {
-                console.error('Error checking pending changes:', error);
+                console.error('[updatePublishButton] Error checking pending changes:', error);
             }
         }
         
@@ -1399,7 +1411,7 @@
             }
             
             try {
-                const response = await fetch('/api/pending-changes');
+                const response = await fetch('/admin/api/pending-changes?t=' + Date.now(), { credentials: 'same-origin' });
                 const pendingResult = await response.json();
                 
                 if (!pendingResult.success) {
@@ -1411,7 +1423,7 @@
                 
                 // Publish portfolio if there are changes
                 if (pendingResult.portfolio) {
-                    const portfolioResponse = await fetch('/api/publish/portfolio', { method: 'POST' });
+                    const portfolioResponse = await fetch('/admin/api/publish/portfolio', { method: 'POST' });
                     const portfolioResult = await portfolioResponse.json();
                     if (portfolioResult.success) {
                         publishedSections.push('Portfolio');
@@ -1423,7 +1435,7 @@
                 
                 // Publish team if there are changes
                 if (pendingResult.team) {
-                    const teamResponse = await fetch('/api/publish/team', { method: 'POST' });
+                    const teamResponse = await fetch('/admin/api/publish/team', { method: 'POST' });
                     const teamResult = await teamResponse.json();
                     if (teamResult.success) {
                         publishedSections.push('Team');
@@ -1435,7 +1447,7 @@
                 
                 // Publish about if there are changes
                 if (pendingResult.about) {
-                    const aboutResponse = await fetch('/api/publish/about', { method: 'POST' });
+                    const aboutResponse = await fetch('/admin/api/publish/about', { method: 'POST' });
                     const aboutResult = await aboutResponse.json();
                     if (aboutResult.success) {
                         publishedSections.push('About');
@@ -1505,7 +1517,7 @@
             container.innerHTML = portfolioData.map((item, index) => `
                 <div class="item-card ${item.hidden === '1' ? 'hidden' : ''}" data-index="${index}">
                     <div class="item-card-image-wrapper" onclick="openImagePicker('portfolio', ${index})">
-                        <img src="/${item.image}" alt="${item.title}" class="item-card-image" onerror="this.src='https://via.placeholder.com/350x200?text=No+Image'">
+                        <img src="../${item.image}" alt="${item.title}" class="item-card-image" onerror="this.src='https://via.placeholder.com/350x200?text=No+Image'">
                         <div class="image-overlay">
                             <button class="btn btn-light">
                                 <i class="bi bi-image"></i> Replace Image
@@ -1572,7 +1584,7 @@
             container.innerHTML = teamData.map((item, index) => `
                 <div class="item-card ${item.hidden === '1' ? 'hidden' : ''}" data-index="${index}">
                     <div class="item-card-image-wrapper" onclick="openImagePicker('team', ${index})">
-                        <img src="/${item.image}" alt="${item.name}" class="item-card-image" onerror="this.src='https://via.placeholder.com/350x200?text=No+Photo'">
+                        <img src="../${item.image}" alt="${item.name}" class="item-card-image" onerror="this.src='https://via.placeholder.com/350x200?text=No+Photo'">
                         <div class="image-overlay">
                             <button class="btn btn-light">
                                 <i class="bi bi-image"></i> Replace Image
@@ -1775,7 +1787,8 @@
         // Save portfolio
         async function savePortfolio() {
             try {
-                const response = await fetch('/api/portfolio', {
+                console.log('[savePortfolio] Saving portfolio data...');
+                const response = await fetch('/admin/api/portfolio', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1784,16 +1797,19 @@
                 });
                 
                 const result = await response.json();
+                console.log('[savePortfolio] Save response:', result);
                 
                 if (result.success) {
                     showToast('Portfolio draft updated successfully!', 'success');
                     renderPortfolio();
                     document.getElementById('portfolio-count').textContent = portfolioData.length;
-                    updatePublishButton();
+                    await updatePublishButton();
+                    console.log('[savePortfolio] Publish button updated');
                 } else {
                     showToast('Error saving portfolio: ' + result.error, 'danger');
                 }
             } catch (error) {
+                console.error('[savePortfolio] Error:', error);
                 showToast('Connection error saving portfolio', 'danger');
             }
         }
@@ -1801,7 +1817,8 @@
         // Save team
         async function saveTeam() {
             try {
-                const response = await fetch('/api/team', {
+                console.log('[saveTeam] Saving team data...');
+                const response = await fetch('/admin/api/team', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1810,16 +1827,19 @@
                 });
                 
                 const result = await response.json();
+                console.log('[saveTeam] Save response:', result);
                 
                 if (result.success) {
                     showToast('Team draft updated successfully!', 'success');
                     renderTeam();
                     document.getElementById('team-count').textContent = teamData.length;
-                    updatePublishButton();
+                    await updatePublishButton();
+                    console.log('[saveTeam] Publish button updated');
                 } else {
                     showToast('Error saving team: ' + result.error, 'danger');
                 }
             } catch (error) {
+                console.error('[saveTeam] Error:', error);
                 showToast('Connection error saving team', 'danger');
             }
         }
@@ -1827,7 +1847,8 @@
         // Save about
         async function saveAbout() {
             try {
-                const response = await fetch('/api/about', {
+                console.log('[saveAbout] Saving about data...');
+                const response = await fetch('/admin/api/about', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1836,16 +1857,19 @@
                 });
                 
                 const result = await response.json();
+                console.log('[saveAbout] Save response:', result);
                 
                 if (result.success) {
                     showToast('About draft updated successfully!', 'success');
                     aboutHasChanges = true;
                     renderAbout();
-                    updatePublishButton();
+                    await updatePublishButton();
+                    console.log('[saveAbout] Publish button updated');
                 } else {
                     showToast('Error saving about: ' + result.error, 'danger');
                 }
             } catch (error) {
+                console.error('[saveAbout] Error:', error);
                 showToast('Connection error saving about', 'danger');
             }
         }
@@ -1857,7 +1881,7 @@
             }
             
             try {
-                const response = await fetch('/api/publish/about', { method: 'POST' });
+                const response = await fetch('/admin/api/publish/about', { method: 'POST' });
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1878,7 +1902,7 @@
             }
             
             try {
-                const response = await fetch(`/api/discard/${section}`, { method: 'POST' });
+                const response = await fetch(`/admin/api/discard/${section}`, { method: 'POST' });
                 const result = await response.json();
                 
                 if (result.success) {
@@ -1977,10 +2001,10 @@
         // Logout
         async function logout() {
             try {
-                await fetch('/api/logout', { method: 'POST' });
-                window.location.href = '/login';
+                await fetch('/admin/api/logout', { method: 'POST' });
+                window.location.href = '/admin/login';
             } catch (error) {
-                window.location.href = '/login';
+                window.location.href = '/admin/login';
             }
         }
         
@@ -2001,7 +2025,7 @@
             versionHistoryModal.show();
             
             try {
-                const response = await fetch(`/api/backups/${section}`);
+                const response = await fetch(`/admin/api/backups/${section}`);
                 if (!response.ok) throw new Error('Failed to load backups');
                 
                 const backups = await response.json();
@@ -2070,7 +2094,7 @@
             }
             
             try {
-                const response = await fetch(`/api/restore/${section}`, {
+                const response = await fetch(`/admin/api/restore/${section}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ filename: filename })
@@ -2243,7 +2267,7 @@
             imageGrid.innerHTML = '<div class="text-center p-5"><div class="spinner-border text-primary"></div></div>';
             
             try {
-                const response = await fetch('/api/images/list');
+                const response = await fetch('/admin/api/images/list');
                 const data = await response.json();
                 
                 if (data.success) {
@@ -2259,7 +2283,7 @@
                     
                     imageGrid.innerHTML = data.images.map(img => `
                         <div class="image-grid-item" data-path="${img.path}" onclick="selectImage('${img.path}')">
-                            <img src="/${img.path}" alt="${img.name}" loading="lazy">
+                            <img src="../${img.path}" alt="${img.name}" loading="lazy">
                             <div class="image-grid-item-info">
                                 <div class="fw-bold">${img.name}</div>
                                 <div class="text-truncate">${img.folder}</div>
@@ -2344,7 +2368,7 @@
                 if (filename) {
                     const subfolder = imageSubfolder.value;
                     try {
-                        const response = await fetch('/api/images/check', {
+                        const response = await fetch('/admin/api/images/check', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ filename, subfolder })
@@ -2739,7 +2763,7 @@
                 if (confirmBtn) confirmBtn.disabled = true;
                 if (confirmText) confirmText.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Uploading...';
                 
-                const response = await fetch('/api/images/upload', {
+                const response = await fetch('/admin/api/images/upload', {
                     method: 'POST',
                     body: formData
                 });
@@ -2770,7 +2794,7 @@
                         if (confirmBtn) confirmBtn.disabled = true;
                         if (confirmText) confirmText.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Overwriting...';
                         
-                        const retryResponse = await fetch('/api/images/upload', {
+                        const retryResponse = await fetch('/admin/api/images/upload', {
                             method: 'POST',
                             body: retryFormData
                         });
@@ -2813,7 +2837,7 @@
             
             // Save to backend
             try {
-                const response = await fetch(`/api/${section}`, {
+                const response = await fetch(`/admin/api/${section}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)

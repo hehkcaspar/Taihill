@@ -83,7 +83,13 @@ function renderItems(containerSelector, items, cardCreator) {
     container.innerHTML = '';
     const fragment = document.createDocumentFragment();
 
-    items.forEach(item => {
+    // Filter out hidden items (hidden: 1 means do not display)
+    const visibleItems = items.filter(item => {
+        // If 'hidden' key doesn't exist or is 0, display the item
+        return !item.hidden || item.hidden === 0;
+    });
+
+    visibleItems.forEach(item => {
         const div = document.createElement('div');
         div.className = 'col-sm-6 col-md-4';
         div.setAttribute('role', 'listitem');

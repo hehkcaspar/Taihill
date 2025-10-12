@@ -8,9 +8,9 @@ Modern venture capital website with a secure admin panel for content management.
 
 ## Overview
 
-**Frontend:** Static single-page website showcasing portfolio companies and team
-**Backend:** Flask-based admin panel for content management
-**Hosting:** Namecheap cPanel with Passenger WSGI
+**Frontend:** Static single-page website showcasing portfolio companies and team  
+**Backend:** Flask-based admin panel for content management  
+**Hosting:** Namecheap cPanel with LiteSpeed WSGI
 
 ---
 
@@ -34,16 +34,15 @@ python -m http.server 8000  # http://localhost:8000
 
 ### Production Deployment
 
-**See [DEPLOYMENT.md](DEPLOYMENT.md)** for complete cPanel deployment guide.
+See **[DEPLOYMENT.md](DEPLOYMENT.md)** for complete cPanel setup guide.
 
-**Quick summary:**
-1. Upload frontend files to `public_html/`
-2. Upload admin files to `public_html/admin/`
-3. Setup Python App in cPanel
-4. Configure `.env` with production credentials
-5. Install SSL and enable HTTPS
+**Quick steps:**
+1. Upload files to cPanel File Manager
+2. Setup Python App (3.9+)
+3. Configure environment variables
+4. Restart application
 
-⏱️ **Time:** ~60 minutes first deployment
+⏱️ **Time:** ~30-60 minutes
 
 ---
 
@@ -58,7 +57,7 @@ Taihill/
 │
 └── admin/                  # Backend (Python Flask)
     ├── app.py              # Main application
-    ├── passenger_wsgi.py   # cPanel WSGI config
+    ├── lswsgi.py           # LiteSpeed WSGI config
     ├── requirements.txt    # Dependencies
     ├── .env.example        # Config template
     ├── templates/          # HTML templates
@@ -90,8 +89,8 @@ Taihill/
 ## Technology Stack
 
 **Frontend:** HTML5, CSS3, JavaScript (ES6), Bootstrap 5
-**Backend:** Python 3.9+, Flask 3.0, python-dotenv
-**Hosting:** cPanel, Passenger WSGI, Apache
+**Backend:** Python 3.13.5, Flask 3.0, python-dotenv
+**Hosting:** Namecheap cPanel, LiteSpeed WSGI
 **SSL:** Let's Encrypt
 
 ---
@@ -143,7 +142,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 - [ ] Upload admin to `public_html/admin/`
 - [ ] Create `.env` with production values
 - [ ] Setup Python App in cPanel
-- [ ] Update `passenger_wsgi.py` with correct path
+- [ ] Verify `lswsgi.py` uploaded (LiteSpeed WSGI)
 - [ ] Install dependencies via pip
 - [ ] Install SSL certificate
 - [ ] Enable HTTPS redirect
@@ -177,7 +176,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 **Admin 500 error?**
 → Check cPanel error logs
-→ Verify `passenger_wsgi.py` Python path
+→ Verify `lswsgi.py` exists in admin folder
 → Re-run pip install
 
 **Changes don't appear?**
