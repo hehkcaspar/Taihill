@@ -1387,6 +1387,14 @@
                 console.log('[updatePublishButton] API response:', result);
                 
                 if (result.success) {
+                    // Update individual section flags
+                    portfolioHasChanges = result.portfolio || false;
+                    teamHasChanges = result.team || false;
+                    aboutHasChanges = result.about || false;
+                    
+                    // Update page titles to show draft badges
+                    updatePageTitles();
+                    
                     const publishBtn = document.getElementById('publishBtn');
                     if (result.has_any_changes) {
                         console.log('[updatePublishButton] Changes detected, showing button');
@@ -1931,6 +1939,14 @@
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData);
             
+            // Normalize URL fields by adding https:// prefix if missing
+            if (data.url) {
+                data.url = normalizeUrl(data.url);
+            }
+            if (data.linkedin) {
+                data.linkedin = normalizeUrl(data.linkedin);
+            }
+            
             if (currentSection === 'portfolio') {
                 if (editingIndex === -1) {
                     // Set default placeholder image for new portfolio entries
@@ -1989,6 +2005,23 @@
                 delay: 2000  // Auto-hide after 2 seconds (default is 5000ms)
             });
             toast.show();
+        }
+        
+        // Normalize URL by adding https:// prefix if missing
+        function normalizeUrl(url) {
+            if (!url || url.trim() === '') {
+                return url;
+            }
+            
+            url = url.trim();
+            
+            // Check if URL already has a protocol
+            if (url.match(/^https?:\/\//i)) {
+                return url;
+            }
+            
+            // Add https:// prefix
+            return 'https://' + url;
         }
         
         // Escape HTML to prevent XSS
