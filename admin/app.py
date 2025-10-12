@@ -87,7 +87,10 @@ def has_pending_changes(section):
         temp_file = TEAM_TEMP_FILE
     else:  # about
         temp_file = ABOUT_TEMP_FILE
-    return os.path.exists(temp_file)
+    
+    exists = os.path.exists(temp_file)
+    print(f"[has_pending_changes] Checking {section}: temp_file={temp_file}, exists={exists}")
+    return exists
 
 def create_temp_file(section):
     """Create temp file from live file if it doesn't exist"""
@@ -161,6 +164,15 @@ def add_security_headers(response):
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
     response.headers['X-XSS-Protection'] = '1; mode=block'
     
+    # Prevent caching of API responses
+    try:
+        if request.path.startswith('/admin/api/') or request.path.startswith('/api/'):
+            response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0, private'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+    except Exception:
+        pass
+    
     return response
 
 @app.route('/')
@@ -221,6 +233,9 @@ def update_portfolio():
     try:
         data = request.get_json()
         
+        print(f"[update_portfolio] Saving portfolio data...")
+        print(f"[update_portfolio] PORTFOLIO_TEMP_FILE={PORTFOLIO_TEMP_FILE}")
+        
         # Create temp file if it doesn't exist
         create_temp_file('portfolio')
         
@@ -228,8 +243,13 @@ def update_portfolio():
         with open(PORTFOLIO_TEMP_FILE, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         
+        # Verify file was created
+        exists = os.path.exists(PORTFOLIO_TEMP_FILE)
+        print(f"[update_portfolio] Temp file created/updated, exists={exists}")
+        
         return jsonify({'success': True, 'message': 'Portfolio draft updated successfully'})
     except Exception as e:
+        print(f"[update_portfolio] ERROR: {str(e)}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/team', methods=['GET'])
@@ -252,6 +272,9 @@ def update_team():
     try:
         data = request.get_json()
         
+        print(f"[update_team] Saving team data...")
+        print(f"[update_team] TEAM_TEMP_FILE={TEAM_TEMP_FILE}")
+        
         # Create temp file if it doesn't exist
         create_temp_file('team')
         
@@ -259,8 +282,13 @@ def update_team():
         with open(TEAM_TEMP_FILE, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         
+        # Verify file was created
+        exists = os.path.exists(TEAM_TEMP_FILE)
+        print(f"[update_team] Temp file created/updated, exists={exists}")
+        
         return jsonify({'success': True, 'message': 'Team draft updated successfully'})
     except Exception as e:
+        print(f"[update_team] ERROR: {str(e)}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/about', methods=['GET'])
@@ -283,6 +311,9 @@ def update_about():
     try:
         data = request.get_json()
         
+        print(f"[update_about] Saving about data...")
+        print(f"[update_about] ABOUT_TEMP_FILE={ABOUT_TEMP_FILE}")
+        
         # Create temp file if it doesn't exist
         create_temp_file('about')
         
@@ -290,8 +321,13 @@ def update_about():
         with open(ABOUT_TEMP_FILE, 'w', encoding='utf-8') as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
         
+        # Verify file was created
+        exists = os.path.exists(ABOUT_TEMP_FILE)
+        print(f"[update_about] Temp file created/updated, exists={exists}")
+        
         return jsonify({'success': True, 'message': 'About draft updated successfully'})
     except Exception as e:
+        print(f"[update_about] ERROR: {str(e)}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/publish/<section>', methods=['POST'])
@@ -315,9 +351,17 @@ def publish_section(section):
 def get_pending_changes():
     """Get status of pending changes for all sections"""
     try:
+        print(f"[get_pending_changes] Checking pending changes...")
+        print(f"[get_pending_changes] JSON_DIR={JSON_DIR}")
+        print(f"[get_pending_changes] PORTFOLIO_TEMP_FILE={PORTFOLIO_TEMP_FILE}")
+        print(f"[get_pending_changes] TEAM_TEMP_FILE={TEAM_TEMP_FILE}")
+        print(f"[get_pending_changes] ABOUT_TEMP_FILE={ABOUT_TEMP_FILE}")
+        
         portfolio_changes = has_pending_changes('portfolio')
         team_changes = has_pending_changes('team')
         about_changes = has_pending_changes('about')
+        
+        print(f"[get_pending_changes] Results: portfolio={portfolio_changes}, team={team_changes}, about={about_changes}")
         
         return jsonify({
             'success': True,
@@ -327,6 +371,7 @@ def get_pending_changes():
             'has_any_changes': portfolio_changes or team_changes or about_changes
         })
     except Exception as e:
+        print(f"[get_pending_changes] ERROR: {str(e)}")
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/discard/<section>', methods=['POST'])

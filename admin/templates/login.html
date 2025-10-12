@@ -152,7 +152,7 @@
             btnSpinner.classList.remove('d-none');
             
             try {
-                const response = await fetch('/api/login', {
+                const response = await fetch('/admin/api/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -165,7 +165,7 @@
                 if (data.success) {
                     showAlert('Login successful! Redirecting...', 'success');
                     setTimeout(() => {
-                        window.location.href = '/';
+                        window.location.href = '/admin/';
                     }, 1000);
                 } else {
                     showAlert(data.message || 'Invalid credentials', 'error');

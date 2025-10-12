@@ -7,8 +7,10 @@ Complete guide to deploy Taihill Venture website to Namecheap cPanel hosting.
 ## Overview
 
 **Frontend:** Static files → `public_html/` → https://taihill.vc
-**Backend:** Python Flask app → `public_html/admin/` → https://taihill.vc/admin
+**Backend:** Python Flask app (LiteSpeed WSGI) → `public_html/admin/` → https://taihill.vc/admin
 **Time:** ~60 minutes (first deployment)
+
+**Note:** Namecheap cPanel uses **LiteSpeed WSGI** (lswsgi.py), not Passenger WSGI.
 
 ---
 
@@ -70,12 +72,14 @@ Visit `http://taihill.vc` - should show homepage
 ### 2.2 Upload Backend Files
 
 Upload to `public_html/admin/`:
-- `app.py`, `passenger_wsgi.py`, `requirements.txt`
+- `app.py`, `lswsgi.py`, `requirements.txt`
 - `.htaccess`, `.env.example`, `robots.txt`
 - `templates/` folder (entire)
 - `static/` folder (if exists)
 
-**Do NOT upload:** `venv/`, `__pycache__/`, `.env`
+**Do NOT upload:** `venv/`, `__pycache__/`, `.env`, `passenger_wsgi.py`
+
+**Note:** Namecheap uses `lswsgi.py` (LiteSpeed WSGI), not `passenger_wsgi.py`
 
 ### 2.3 Create `.env` File
 
@@ -97,23 +101,39 @@ FLASK_ENV=production
 1. cPanel → **Setup Python App**
 2. Click **Create Application**
 3. Configure:
-   - **Python Version:** 3.9 or higher
+   - **Python Version:** 3.13.5 (or 3.9+)
    - **Application Root:** `admin`
    - **Application URL:** `admin`
-   - **Application Startup File:** `passenger_wsgi.py`
+   - **Application Startup File:** `lswsgi.py`
    - **Application Entry Point:** `application`
 4. Click **Create**
 
-### 2.5 Update passenger_wsgi.py
+**Important:** Namecheap cPanel uses LiteSpeed with `lswsgi.py`, not Passenger WSGI.
 
-1. Note the virtual environment path shown (e.g., `/home/username/virtualenv/public_html_admin/3.9/bin/python3`)
-2. Edit `passenger_wsgi.py`, update line 10:
-   ```python
-   INTERP = "/home/YOUR_USERNAME/virtualenv/public_html_admin/3.9/bin/python3"
-   ```
-   Replace `YOUR_USERNAME` with your cPanel username
+### 2.5 Configure lswsgi.py (Automatic)
 
-3. Save file
+The `lswsgi.py` file is pre-configured to:
+1. Add the application directory to Python path
+2. Set production mode environment variable
+3. Import the Flask application
+
+**Content of lswsgi.py:**
+```python
+import sys
+import os
+
+# Add the application directory to Python path
+app_dir = os.path.dirname(__file__)
+sys.path.insert(0, app_dir)
+
+# Set production mode environment variable
+os.environ['PRODUCTION_MODE'] = '1'
+
+# Import Flask application
+from app import app as application
+```
+
+**No manual editing required** - cPanel automatically configures the virtual environment path.
 
 ### 2.6 Install Dependencies
 
@@ -202,10 +222,10 @@ Visit `http://taihill.vc/admin` - should show login page
 
 **Check:**
 1. Error logs: cPanel → Errors → Error Log
-2. `passenger_wsgi.py` has correct Python path
+2. `lswsgi.py` exists in `/admin/` folder
 3. All dependencies installed (re-run pip install)
 4. `.env` file exists with correct format
-5. Restart Python app
+5. Restart Python app in Setup Python App
 
 ### Changes don't appear on website
 
@@ -364,7 +384,7 @@ pip list
 - [ ] Files uploaded to `public_html/admin/`
 - [ ] `.env` created with production values
 - [ ] Python app created in cPanel
-- [ ] `passenger_wsgi.py` updated
+- [ ] `lswsgi.py` uploaded (not passenger_wsgi.py)
 - [ ] Dependencies installed
 - [ ] Application restarted
 - [ ] Admin login works
