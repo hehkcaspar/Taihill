@@ -15,5 +15,5 @@ def load_source(modname, filename):
     return module
 
 
-wsgi = load_source("wsgi", "lswsgi.py")
+wsgi = load_source("wsgi", "app.py")
 application = wsgi.application
