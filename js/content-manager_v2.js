@@ -85,8 +85,8 @@ function renderItems(containerSelector, items, cardCreator) {
 
     // Filter out hidden items (hidden: 1 means do not display)
     const visibleItems = items.filter(item => {
-        // If 'hidden' key doesn't exist or is 0, display the item
-        return !item.hidden || item.hidden === 0;
+        // If 'hidden' key doesn't exist or is 0 (number or string), display the item
+        return !item.hidden || item.hidden === 0 || item.hidden === "0";
     });
 
     visibleItems.forEach(item => {
