@@ -17,7 +17,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'change-this-to-a-random-secret-key-in-production')
+app.secret_key = os.environ.get(
+    "FLASK_SECRET_KEY",
+    "18af42d46b39ecd6aa0eea9c0da1b09aed35f75e94119ec1575e8db47349291b",
+)
 CORS(app)
 
 # File upload configuration
